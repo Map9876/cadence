@@ -1,6 +1,26 @@
 # Cadence — 多音源音乐站
 
+[![产品发布页](https://img.shields.io/badge/产品页-GitHub%20Pages-fb7299)](https://map9876.github.io/cadence/)
+
 手机优先的 Web 音乐播放器：网易云 / QQ / 酷狗 / B站多源搜歌与取流、解锁链、歌词练唱、下载合并、MV 分类墙。后端 Hono，前端 Svelte 5，pnpm monorepo。
+
+## 预览
+
+![首页与播放页](docs/assets/promo-home.png)
+
+| 逐字歌词 | 排行榜 | MV 分类墙 |
+|---|---|---|
+| ![歌词](docs/assets/promo-player-lyrics.png) | ![榜单](docs/assets/promo-charts.png) | ![MV](docs/assets/promo-mv.png) |
+
+[B站音乐流](docs/assets/promo-bili.png) · [下载中心](docs/assets/promo-downloads.png)
+
+**演示**（手机端 13 秒实录）：
+
+<video src="docs/assets/demo.mp4" controls poster="docs/assets/promo-player-lyrics.png" width="390"></video>
+
+[下载 MP4 演示](docs/assets/demo.mp4)
+
+Logo 由开放素材 [Twemoji](https://twemoji.twitter.com/)（CC-BY 4.0）经 OpenCV 边缘提取与分色重绘，生成脚本 `scripts/make-logo.py`。
 
 ## 本项目抄袭或使用了以下项目
 

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fafaf8">
+<title>Cadence · 多音源在线音乐</title>
+<meta name="description" content="Cadence 是多音源在线音乐播放器：网易云 / QQ / 酷狗 / B站，歌词练唱、MV 分类墙、排行榜与合并下载。">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="preload" as="image" href="./assets/promo-player-lyrics.webp" type="image/webp" media="(min-width: 720px)">
+<style>
+  :root {
+    --paper: #fafaf8;
+    --ink: #1c1e21;
+    --muted: #6b7075;
+    --line: #e8e6e2;
+    --pink: #fb7299;
+    --pink-soft: #fff0f4;
+    --blue: #55acee;
+    --slate: #55626a;
+    --shadow: 0 18px 48px rgba(28, 30, 33, .10), 0 2px 6px rgba(28, 30, 33, .05);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  img, video { display: block; max-inline-size: 100%; }
+  .wrap { inline-size: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+  section { padding-block: clamp(48px, 9vw, 110px); }
+  .eyebrow { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--pink); font-weight: 700; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(40px, 8vw, 92px); line-height: 1.02; letter-spacing: -.045em; font-weight: 800; }
+  h2 { font-size: clamp(26px, 4.5vw, 48px); line-height: 1.15; letter-spacing: -.03em; font-weight: 750; }
+  h3 { font-size: 18px; letter-spacing: -.01em; }
+  .lead { font-size: clamp(15px, 1.8vw, 19px); color: var(--muted); max-inline-size: 62ch; }
+
+  /* 封面：网格骨架 + 容器查询做流体排版，避免多断点堆叠 */
+  .hero { position: relative; min-block-size: 100svh; display: grid; align-items: center; padding-block: 56px 92px; overflow: clip; }
+  .hero::before {
+    content: ''; position: absolute; inset-block-start: -12%; inset-inline-end: -18%;
+    inline-size: 58vw; block-size: 58vw; border-radius: 50%;
+    background: radial-gradient(circle, rgba(251,114,153,.16), transparent 62%);
+    pointer-events: none;
+  }
+  .heroGrid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(24px, 5vw, 72px); align-items: center; position: relative; }
+  .logoRow { display: flex; align-items: center; gap: 14px; margin-block-end: 22px; }
+  .logoRow img { inline-size: 54px; block-size: 54px; }
+  .logoRow b { font-size: 20px; letter-spacing: .12em; }
+  .ribbon {
+    display: inline-block; margin-block: 22px 26px; padding: 10px 22px;
+    background: var(--pink); color: #fff; font-weight: 700; font-size: 14px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  }
+  .ctaRow { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 30px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px;
+         text-decoration: none; font-weight: 650; border: 1px solid var(--line); background: #fff; }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .heroShot {
+    position: relative; border-radius: 28px; background: #fff; padding: 12px; box-shadow: var(--shadow);
+    border: 1px solid var(--line); transform: rotate(2deg);
+  }
+  .heroShot picture, .heroShot img { inline-size: 100%; border-radius: 18px; }
+  .heroShot figcaption { font-size: 12px; color: var(--muted); padding: 10px 8px 4px; text-align: center; }
+  .floatBadge { position: absolute; inset-block-start: -18px; inset-inline-start: -18px; background: #fff;
+                border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; box-shadow: var(--shadow); font-size: 13px; }
+
+  /* 斜向色带 */
+  .band {
+    position: relative; color: #fff; padding-block: clamp(64px, 10vw, 120px);
+    background: var(--ink);
+    clip-path: polygon(0 6%, 100% 0, 100% 94%, 0 100%);
+    margin-block: 30px;
+  }
+  .band .big { font-size: clamp(24px, 4vw, 46px); font-weight: 750; letter-spacing: -.02em; }
+  .band .small { color: #c8cdd2; margin-block-start: 12px; }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-block-start: 34px; }
+  .feature {
+    container: feature / inline-size;
+    background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px;
+    display: grid; gap: 8px; align-content: start;
+  }
+  .feature .ico { inline-size: 42px; block-size: 42px; border-radius: 12px; background: var(--pink-soft);
+                  display: grid; place-items: center; color: var(--pink); font-weight: 800; font-size: 20px; }
+  .feature p { color: var(--muted); font-size: 14px; }
+  @container feature (inline-size > 320px) { .feature { grid-template-columns: 42px 1fr; } .feature .ico { grid-row: span 2; } }
+
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-block-start: 34px; }
+  .shot { grid-column: span 2; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 8px; margin: 0; }
+  .shot:nth-child(1), .shot:nth-child(4) { grid-column: span 3; }
+  .shot picture, .shot img { inline-size: 100%; block-size: auto; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; }
+  .shot figcaption { font-size: 13px; color: var(--muted); padding: 10px 6px 4px; }
+  @media (max-width: 760px) { .heroGrid { grid-template-columns: 1fr; } .gallery { grid-template-columns: 1fr 1fr; }
+    .shot, .shot:nth-child(1), .shot:nth-child(4) { grid-column: span 1; } .wrap { inline-size: calc(100% - 32px); } }
+
+  .demo { display: grid; grid-template-columns: 1fr 1.1fr; gap: 34px; align-items: center; }
+  .demo video { inline-size: 100%; border-radius: 18px; border: 1px solid var(--line); background: #000; aspect-ratio: 390 / 844; object-fit: cover; }
+  .demo .steps { display: grid; gap: 12px; margin-block-start: 20px; color: var(--muted); font-size: 14px; }
+  .demo .steps span { display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; border-radius: 50%;
+                      background: var(--pink-soft); color: var(--pink); font-weight: 700; }
+  .demo li { display: flex; gap: 10px; align-items: center; list-style: none; }
+  .demo ul { padding: 0; margin: 0; display: grid; gap: 10px; }
+  @media (max-width: 760px) { .demo { grid-template-columns: 1fr; } }
+
+  footer { border-block-start: 1px solid var(--line); padding-block: 30px 60px; color: var(--muted); font-size: 13px; }
+  .footRow { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="wrap heroGrid">
+      <div>
+        <div class="logoRow"><img src="./favicon.svg" alt="Cadence logo" width="54" height="54"><b>CADENCE</b></div>
+        <p class="eyebrow">Multi-source music · 2026</p>
+        <h1>把喜欢的歌<br>带到任何地方</h1>
+        <p class="lead">网易云 / QQ / 酷狗 / B站，一个页面里搜歌、听歌、看歌词、追 MV。逐字歌词练唱，下载任务可多次添加后一次合并。</p>
+        <div class="ribbon">多音源 · 歌词练唱 · 合并下载</div>
+        <div class="ctaRow">
+          <a class="btn primary" href="https://github.com/Map9876/cadence">查看源码 →</a>
+          <a class="btn" href="#gallery">看看界面</a>
+        </div>
+      </div>
+      <figure class="heroShot">
+        <span class="floatBadge">▸ 正在播放 · 逐字歌词</span>
+        <picture>
+          <source type="image/webp" srcset="./assets/promo-player-lyrics.webp">
+          <img src="./assets/promo-player-lyrics.png" alt="播放页逐字歌词" width="780" height="1688" fetchpriority="high">
+        </picture>
+        <figcaption>手机端播放页 · 歌词与跟唱</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="band">
+    <div class="wrap">
+      <div class="big">四个音源，一个播放器。</div>
+      <div class="small">从搜索、排行榜到 MV 分类墙——不用在几个 App 之间来回切换。</div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <p class="eyebrow">Features</p>
+      <h2>为听歌这件事，做了完整的一条链</h2>
+      <div class="features">
+        <article class="feature"><div class="ico">♫</div><h3>多音源搜歌</h3><p>网易云、QQ、酷狗、B站统一曲库；解锁链自动回落到可播音源。</p></article>
+        <article class="feature"><div class="ico">文</div><h3>逐字歌词练唱</h3><p>全屏歌词、当前句居中、切句跟随；手动滑开看别的句子也不会被拉回。</p></article>
+        <article class="feature"><div class="ico">↓</div><h3>合并下载</h3><p>榜单/歌单/MV 逐次加入队列，最后一次打包成 zip，拷到 U 盘即可。</p></article>
+        <article class="feature"><div class="ico">▶</div><h3>MV 与视频</h3><p>MV 分类墙与近一年热门；B站视频打开即播、可跳 App、下滑收起。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="wrap">
+      <p class="eyebrow">Screenshots</p>
+      <h2>真实界面，不是概念图</h2>
+      <div class="gallery">
+        <figure class="shot"><picture><source type="image/webp" srcset="./assets/promo-home.webp"><img src="./assets/promo-home.png" alt="首页" width="1440" height="900"></picture><figcaption>首页 · 为你推荐</figcaption></figure>
+        <figure class="shot"><picture><source type="image/webp" srcset="./assets/promo-charts.webp"><img src="./assets/promo-charts.png" alt="排行榜" width="1440" height="900"></picture><figcaption>排行榜 · 多源切换</figcaption></figure>
+        <figure class="shot"><picture><source type="image/webp" srcset="./assets/promo-mv.webp"><img src="./assets/promo-mv.png" alt="MV 分类墙" width="1440" height="900"></picture><figcaption>MV · 分类与筛选</figcaption></figure>
+        <figure class="shot"><picture><source type="image/webp" srcset="./assets/promo-bili.webp"><img src="./assets/promo-bili.png" alt="B站音乐流" width="1440" height="900"></picture><figcaption>B站音乐流</figcaption></figure>
+        <figure class="shot"><picture><source type="image/webp" srcset="./assets/promo-downloads.webp"><img src="./assets/promo-downloads.png" alt="下载中心" width="1440" height="900"></picture><figcaption>下载中心 · 合并下载</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap demo">
+      <div>
+        <p class="eyebrow">Live demo</p>
+        <h2>从点歌到歌词，<br>一次看完</h2>
+        <p class="lead">一段 13 秒的手机端实录：打开首页 → 播放 → 展开播放页 → 全屏歌词。</p>
+        <ul class="steps">
+          <li><span>1</span> 点开任意歌曲，底部播放条出现</li>
+          <li><span>2</span> 展开播放页，封面与操作居中</li>
+          <li><span>3</span> 点「看歌词 · 练唱」进入全屏字幕</li>
+        </ul>
+        <div class="ctaRow"><a class="btn" href="./assets/demo.mp4">下载 MP4 演示</a></div>
+      </div>
+      <video src="./assets/demo.mp4" poster="./assets/promo-player-lyrics.webp" autoplay muted loop playsinline controls preload="metadata" aria-label="Cadence 手机端演示"></video>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap footRow">
+    <span>Cadence · 多音源在线音乐 · 参考项目与许可见 README</span>
+    <span><a href="https://github.com/Map9876/cadence">GitHub</a> · <a href="./">回到顶部</a></span>
+  </div>
+</footer>
+</body>
+</html>
