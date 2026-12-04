@@ -7,6 +7,7 @@
   import MvCard from '../components/media/MvCard.svelte';
   import Tile from '../components/media/Tile.svelte';
   import Icon from '../components/ui/Icon.svelte';
+  import { onMount } from 'svelte';
 
   type Tab = 'song' | 'artist' | 'album' | 'playlist' | 'mv';
   const SOURCES: [string, string][] = [['netease', '网易'], ['qq', 'QQ'], ['kugou', '酷狗'], ['bilibili', 'B站']];
@@ -101,7 +102,9 @@
     } finally { loading = false; }
   }
 
-  $effect(() => { void run(); });
+  // 搜索历史只在用户真正发起搜索（回车 / 点按钮 / 点建议 / 点 tab）时写入，
+  // 不能追踪 q——否则每删一个字都会触发一次 run 并把残留关键词存进历史。
+  onMount(() => { void run(); });
 </script>
 
 <div class="searchBarWrap">

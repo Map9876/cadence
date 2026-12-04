@@ -54,9 +54,9 @@ class PlayerStore {
     if (this.audio === el) return;
     this.audio = el;
     el.preload = 'metadata';
-    el.addEventListener('play', () => { this.playing = true; });
-    el.addEventListener('pause', () => { this.playing = false; });
     let lastTickAt = Date.now();
+    el.addEventListener('play', () => { this.playing = true; lastTickAt = Date.now(); });
+    el.addEventListener('pause', () => { this.playing = false; lastTickAt = Date.now(); });
     el.addEventListener('timeupdate', () => {
       if (this.audio) { this.position = this.audio.currentTime; this.duration = this.audio.duration || 0; }
       // 用户端听歌统计：只累计真实播放时间

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { route } from './lib/router.svelte';
   import { player } from './stores/player.svelte';
+  import { library } from './stores/library.svelte';
   import { syncTitle } from './lib/seo';
   import AppShell from './components/layout/AppShell.svelte';
   import QuickRail from './components/layout/QuickRail.svelte';
@@ -22,6 +23,8 @@
 
   let audioEl = $state<HTMLAudioElement | null>(null);
   $effect(() => { if (audioEl) player.attach(audioEl); });
+  // 服务端个人库为准：换环境 / 清 localStorage 后仍能恢复收藏与历史
+  $effect(() => { void library.hydrate(); });
 
   // 标题联动：正在播放 → 「▶ 歌名 - 歌手」；否则按页面名
   $effect(() => {

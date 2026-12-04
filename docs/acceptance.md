@@ -499,3 +499,15 @@ MV 页改进：每页 24→48 条、页头显示「官方 MV 库约 5000 支，�
 - `/admin` 页：7/30/90 天切换、三张概览卡、板块表格（桌面/手机适配）。实测上报 2 板块后 admin 返回 2 行、时长 155 秒，页面三尺寸 0 错误。
 
 验收截图：`test/shots/v9/library-heatmap.png`、`admin-desktop.png`、`admin-mobile.png`。
+
+## M27 — 统计与存储三处 bug 修复（2026-12-04）
+
+| 反馈 | 根因与修复 |
+|---|---|
+| 搜索历史每删一个字都记一次 | `Search.svelte` 的 `$effect(() => { void run(); })` 追踪了 `q`，输入变化即触发 run → 写历史。改为 `onMount(() => void run())`，只在进入页时初始搜索；历史只在回车/点搜索/点建议/切 tab 时写。实测初始 1 条，连按 6 次退格后仍 1 条 |
+| 重启环境后「我的」历史没了 | 服务端 SQLite 一直在双写，但前端 `LibraryStore` 构造只读 localStorage，不拉取。新增 `hydrate()`：App 启动时从 `/api/library/{favorites,history,playlists}` 拉取，以服务端为准回写本地。实测清空 localStorage + 换 did 后，服务端收藏「服务端恢复验证」被拉回并显示在页面 |
+| 暂停几秒再播，统计秒数跳变 | `lastTickAt` 只在 `timeupdate` 更新，暂停期间不触发；恢复后首次 timeupdate 把整段暂停算进去。改为 play/pause 事件也重置 `lastTickAt`。实测暂停 2 秒再播放，统计增量 0 秒（修前会跳 2–3 秒） |
+
+说明：板块统计不是通过流量监测，而是浏览器 `timeupdate` 累加真实播放秒数（暂停不计），每 60 秒 + 页面隐藏时匿名上报 `{板块ID, 秒数}` 到 `/api/usage/report`，后端写 SQLite `usage` 表；不记曲目、did、IP。
+
+后续若迁 EdgeOne：个人库与 usage 表可平移到 EdgeOne Blob / D1，前端 `hydrate()` 与上报接口不用改。

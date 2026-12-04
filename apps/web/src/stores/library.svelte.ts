@@ -19,6 +19,7 @@ class LibraryStore {
   favorites = $state<Track[]>([]);
   history = $state<Track[]>([]);
   private ids = $state<Set<string>>(new Set());
+  private hydrated = false;
   playlists = $state<PlaylistLite[]>([]);
   recentPlaylists = $state<PlaylistLite[]>([]);
 
@@ -83,6 +84,36 @@ class LibraryStore {
       headers: { 'content-type': 'application/json', ...didHeaders() },
       body: JSON.stringify({ track: t }),
     }).catch(() => {});
+  }
+
+  /** 启动时从服务端个人库（SQLite）拉取，以服务端为准，避免换环境 / 清 localStorage 后数据丢失 */
+  async hydrate() {
+    if (this.hydrated) return;
+    this.hydrated = true;
+    try {
+      const [fav, his, pls] = await Promise.all([
+        fetch('/api/library/favorites', { headers: didHeaders() }).then((r) => r.json()).catch(() => null),
+        fetch('/api/library/history', { headers: didHeaders() }).then((r) => r.json()).catch(() => null),
+        fetch('/api/library/playlists', { headers: didHeaders() }).then((r) => r.json()).catch(() => null),
+      ]);
+      if (fav?.ok && Array.isArray(fav.data?.rows) && fav.data.rows.length) {
+        const rows = fav.data.rows.map((r: any) => r.track).filter(Boolean);
+        this.favorites = rows;
+        this.ids = new Set(rows.map((t: Track) => t.trackId));
+        write(FAV, rows);
+      }
+      if (his?.ok && Array.isArray(his.data?.rows) && his.data.rows.length) {
+        const rows = his.data.rows.map((r: any) => r.track).filter(Boolean);
+        this.history = rows;
+        write(HIS, rows);
+      }
+      if (pls?.ok) {
+        const favPl = pls.data?.favorites?.map((r: any) => r.playlist).filter(Boolean) ?? [];
+        const recPl = pls.data?.recent?.map((r: any) => r.playlist).filter(Boolean) ?? [];
+        if (favPl.length) { this.playlists = favPl; try { localStorage.setItem(FAVPL, JSON.stringify(favPl)); } catch {} }
+        if (recPl.length) { this.recentPlaylists = recPl; try { localStorage.setItem(RECPL, JSON.stringify(recPl)); } catch {} }
+      }
+    } catch { /* 离线时用本机数据 */ }
   }
 
   clear(kind: 'favorites' | 'history') {
