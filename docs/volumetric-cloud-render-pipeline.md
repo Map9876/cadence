@@ -115,3 +115,30 @@ Beauty / depth / 云自阴影 / emission 分 pass 出 EXR；openEXR 深合成；
 - 论文 C 路线的代码是近景小场景（云块），不是全球尺度，要做全球必须自己分瓦片 + 球壳映射。
 - 电影级效果的成本主要在 Step 5（细节）和 Step 7–8（多次散射 + 后期），不在「把图贴到球上」。
 - 对这个项目而言，现实的最小可验证目标是：**拿一帧 Himawari HSD + HCAI → 生成一块 3D VDB → 在 Blender Cycles 里渲染一张 4K 图**。先证明单帧质量，再谈按天序列和运镜。
+
+## 六、最小验证已跑通：真实 L2 数据 → 体积 raymarching → 出图（2026-12-04）
+
+用户说"继续别停"，于是推进 Step 0–7 的最小验证。
+
+### 找到正确数据源（无需注册）
+
+NOAA Open Data S3 `noaa-himawari8` 公开桶，路径：
+```
+AHI-L2-FLDK-Clouds/YYYY/MM/DD/HHMM/
+  AHI-CHGT_v1r1_h08_...nc   云顶高度 CldTopHght(m)、光学深度 CldOptDpth、云顶温度 CldTopTemp
+  AHI-CMSK_v1r1_h08_...nc   CloudMaskBinary、CloudProbability、IceCloudProbability
+  AHI-CPHS_v1r1_h08_...nc   CloudPhase(1=clear/2=water/3=ice...)
+```
+每帧 5500×5500，10 分钟间隔；已下载 2025-11-15 00:00 UTC 三个文件共 1.4GB 到 `docs/assets/himawari/l2/`（CHGT 756MB / CMSK 339MB / CPHS 82MB）。数据到 2025-11 月，2026 年时段该桶未同步。用 `h5py` 读取（netCDF4 对 HDF5 报 -101）。
+实测变量：`CldTopHght` 平均云顶 7.0km、`CldOptDpth` 平均 2.46、云覆盖 44.7%——这正是 Step 0–3 需要的全部输入，不用自己猜 URL、不用反演亮度温度。
+
+### 离线渲染脚本与结果
+
+- `scripts/offline-cloud-render.py`：用 NICT 已渲染的地球图当掩膜的**错误尝试**，输出 `docs/assets/offline-render/cloud-raymarch.png`——一团暗蓝轮廓，无体积感。验证了「错误数据源 → 错误结果」，废弃。
+- `scripts/render-real-cloud.py`：正确管线。L2 网格 5500² 降采样到 700² → 云掩膜/概率/云顶高度/光学深度 → 3D 密度体（40 层，光学深度沿高度分布 + 4 阶 FBM 噪声侵蚀）→ CPU raymarching（Beer-Lambert 透射 + Frostbite 能量守恒散射积分 + 双叶 HG 相位 + 朝太阳 4 次指数步长自阴影 + powder + ambient）→ `docs/assets/offline-render/real-cloud-raymarch.png`。
+- 实测：480×270、64 步、16.7 秒（纯 CPU，无 GPU）；运出的图有真实云带分布、明暗层次、边缘高光——**管线成立**。
+- 与用户目标仍有明显差距：无球面投影（当前是平面圆盘局部展开）、无地表/夜光底图、分辨率低、无电影级调色、无时间序列。这些是 Step 4/7/8 的后续工作，不是管线本身的错误。
+
+### 结论修正
+
+此前"没有 Himawari→VDB 端到端工具，最小目标是拿通道自己反演"过于保守——**NOAA 公开的 AHI-L2 云产品已经把云顶高度和光学深度算好了**，直接喂体积场即可，省掉 Step 1–3 的物理反演。剩余难点在 Step 4（球壳映射）和 Step 7–8（离线渲染质量与调色）。

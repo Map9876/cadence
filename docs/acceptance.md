@@ -588,3 +588,10 @@ MV 页改进：每页 24→48 条、页头显示「官方 MV 库约 5000 支，�
 - 用户贴的「各向同性扩散 / 256×256×16 体素 / 2.5ms / Photon 塑型 / 关 TAA 全分辨率 composite+aerial」已对位到具体技术：3D volume diffusion smoothing + Nubis 噪声塑形 + course notes 的优化 pass 反面。
 - `toy-rain-webgpu` 分析：React+Three.js/WebGL 场景 + WebGPU compute 算雨的混合架构；`src/glass/rain/` 下 storm/fluid/hydrology/curtain/impact/squalls/film/audio 每个现象一个模块，preset 可 JSON 归档、音频与视觉同步、性能预算面板。**值得抄的是管线密度而不是雨本身**。
 - 搜索方法论：按底层现象搜（planetary scale LOD / optical flow cloud motion / dual lobe HG / anisotropic diffusion filtering），而不是搜"weather rendering"；论文 API 命令见 gpu-env 文档。
+
+## M36 — 离线体积云最小验证跑通（2026-12-04）
+
+- 找到 NOAA Open Data 公开桶 `noaa-himawari8` 的 AHI-L2 云产品（CHGT/CMSK/CPHS），5500²、10 分钟间隔，已下载 2025-11-15 00:00 三帧共 1.4GB。
+- `scripts/render-real-cloud.py`：真实云掩膜/概率/云顶高度/光学深度 → 40 层 3D 密度场（FBM 侵蚀）→ CPU raymarching（Beer-Lambert + Frostbite 积分 + 双叶 HG + 自阴影 + powder），480×270 / 64 步 / 16.7s 出图 `docs/assets/offline-render/real-cloud-raymarch.png`。
+- 结果有真实云带与体积明暗，证明「L2 数据 → 体积场 → 离线渲染」管线成立；错误数据源尝试 `scripts/offline-cloud-render.py` 产出无体积感的糊图，已标注废弃。
+- 差距：无球面投影、无地表/夜光、低分辨率、无调色、无时间序列，属后续 Step 4/7/8。
