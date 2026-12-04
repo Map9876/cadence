@@ -1,22 +1,24 @@
 # Cadence — 多音源音乐站
 
-产品发布页：`site/index.html`（纯静态，可直接双击打开或用任意静态服务器托管；GitHub Pages 需在仓库 Settings → Pages 选择 GitHub Actions 作为 Source 后生效）。
+产品发布页：`site/index.html`（纯静态，可直接双击打开或用任意静态服务器托管；GitHub Pages 需在仓库 Settings → Pages 选择 GitHub Actions 作为 Source 后生效）。设计依据与用户要求原文见 [`docs/landing-page-design.md`](docs/landing-page-design.md)。
 
 手机优先的 Web 音乐播放器：网易云 / QQ / 酷狗 / B站多源搜歌与取流、解锁链、歌词练唱、下载合并、MV 分类墙。后端 Hono，前端 Svelte 5，pnpm monorepo。
 
-## 预览
+## 预览（全部为手机版实拍）
 
-![首页与播放页](docs/assets/promo-home.png)
-
-| 逐字歌词 | 排行榜 | MV 分类墙 |
+| 首页 | 排行榜 | MV 分类墙 |
 |---|---|---|
-| ![歌词](docs/assets/promo-player-lyrics.png) | ![榜单](docs/assets/promo-charts.png) | ![MV](docs/assets/promo-mv.png) |
+| ![首页](docs/assets/m-home.png) | ![榜单](docs/assets/m-charts.png) | ![MV](docs/assets/m-mv.png) |
 
-[B站音乐流](docs/assets/promo-bili.png) · [下载中心](docs/assets/promo-downloads.png)
+| B站音乐流 | 播放页 | 全屏歌词 |
+|---|---|---|
+| ![B站流](docs/assets/m-bili.png) | ![播放页](docs/assets/m-player.png) | ![歌词](docs/assets/m-lyrics.png) |
+
+[下载中心](docs/assets/m-downloads.png)
 
 **演示**（手机端 13 秒实录）：
 
-<video src="docs/assets/demo.mp4" controls poster="docs/assets/promo-player-lyrics.png" width="390"></video>
+<video src="docs/assets/demo.mp4" controls poster="docs/assets/m-home.png" width="390"></video>
 
 [下载 MP4 演示](docs/assets/demo.mp4)
 

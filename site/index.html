@@ -7,7 +7,7 @@
 <title>Cadence · 多音源在线音乐</title>
 <meta name="description" content="Cadence 是多音源在线音乐播放器：网易云 / QQ / 酷狗 / B站，歌词练唱、MV 分类墙、排行榜与合并下载。">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-<link rel="preload" as="image" href="./assets/promo-player-lyrics.webp" type="image/webp" media="(min-width: 720px)">
+<link rel="preload" as="image" href="./assets/m-home.webp" type="image/webp">
 <style>
   :root {
     --paper: #fafaf8;
@@ -91,11 +91,12 @@
 
   .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-block-start: 34px; }
   .shot { grid-column: span 2; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 8px; margin: 0; }
-  .shot:nth-child(1), .shot:nth-child(4) { grid-column: span 3; }
-  .shot picture, .shot img { inline-size: 100%; block-size: auto; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; }
+  .gallery-phone .shot { grid-column: span 2; }
+  .shot picture, .shot img { inline-size: 100%; block-size: auto; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; border-radius: 10px; }
+  .gallery-phone .shot picture, .gallery-phone .shot img { aspect-ratio: 390 / 844; object-fit: cover; object-position: top center; }
   .shot figcaption { font-size: 13px; color: var(--muted); padding: 10px 6px 4px; }
   @media (max-width: 760px) { .heroGrid { grid-template-columns: 1fr; } .gallery { grid-template-columns: 1fr 1fr; }
-    .shot, .shot:nth-child(1), .shot:nth-child(4) { grid-column: span 1; } .wrap { inline-size: calc(100% - 32px); } }
+    .gallery-phone .shot { grid-column: span 1; } .wrap { inline-size: calc(100% - 32px); } }
 
   .demo { display: grid; grid-template-columns: 1fr 1.1fr; gap: 34px; align-items: center; }
   .demo video { inline-size: 100%; border-radius: 18px; border: 1px solid var(--line); background: #000; aspect-ratio: 390 / 844; object-fit: cover; }
@@ -128,10 +129,10 @@
       <figure class="heroShot">
         <span class="floatBadge">▸ 正在播放 · 逐字歌词</span>
         <picture>
-          <source type="image/webp" srcset="./assets/promo-player-lyrics.webp">
-          <img src="./assets/promo-player-lyrics.png" alt="播放页逐字歌词" width="780" height="1688" fetchpriority="high">
+          <source type="image/webp" srcset="./assets/m-home.webp">
+          <img src="./assets/m-home.png" alt="手机端首页" width="780" height="1688" fetchpriority="high">
         </picture>
-        <figcaption>手机端播放页 · 歌词与跟唱</figcaption>
+        <figcaption>手机端首页 · 为你推荐</figcaption>
       </figure>
     </div>
   </section>
@@ -159,13 +160,15 @@
   <section id="gallery">
     <div class="wrap">
       <p class="eyebrow">Screenshots</p>
-      <h2>真实界面，不是概念图</h2>
-      <div class="gallery">
-        <figure class="shot"><picture><source type="image/webp" srcset="./assets/promo-home.webp"><img src="./assets/promo-home.png" alt="首页" width="1440" height="900"></picture><figcaption>首页 · 为你推荐</figcaption></figure>
-        <figure class="shot"><picture><source type="image/webp" srcset="./assets/promo-charts.webp"><img src="./assets/promo-charts.png" alt="排行榜" width="1440" height="900"></picture><figcaption>排行榜 · 多源切换</figcaption></figure>
-        <figure class="shot"><picture><source type="image/webp" srcset="./assets/promo-mv.webp"><img src="./assets/promo-mv.png" alt="MV 分类墙" width="1440" height="900"></picture><figcaption>MV · 分类与筛选</figcaption></figure>
-        <figure class="shot"><picture><source type="image/webp" srcset="./assets/promo-bili.webp"><img src="./assets/promo-bili.png" alt="B站音乐流" width="1440" height="900"></picture><figcaption>B站音乐流</figcaption></figure>
-        <figure class="shot"><picture><source type="image/webp" srcset="./assets/promo-downloads.webp"><img src="./assets/promo-downloads.png" alt="下载中心" width="1440" height="900"></picture><figcaption>下载中心 · 合并下载</figcaption></figure>
+      <h2>全部为手机版实拍，不是概念图</h2>
+      <div class="gallery gallery-phone">
+        <figure class="shot"><picture><source type="image/webp" srcset="./assets/m-home.webp"><img src="./assets/m-home.png" alt="手机首页" width="780" height="1688"></picture><figcaption>首页 · 为你推荐</figcaption></figure>
+        <figure class="shot"><picture><source type="image/webp" srcset="./assets/m-charts.webp"><img src="./assets/m-charts.png" alt="手机排行榜" width="780" height="1688"></picture><figcaption>排行榜 · 多源切换</figcaption></figure>
+        <figure class="shot"><picture><source type="image/webp" srcset="./assets/m-mv.webp"><img src="./assets/m-mv.png" alt="手机 MV 分类墙" width="780" height="1688"></picture><figcaption>MV · 分类与筛选</figcaption></figure>
+        <figure class="shot"><picture><source type="image/webp" srcset="./assets/m-bili.webp"><img src="./assets/m-bili.png" alt="手机 B站音乐流" width="780" height="1688"></picture><figcaption>B站音乐流</figcaption></figure>
+        <figure class="shot"><picture><source type="image/webp" srcset="./assets/m-player.webp"><img src="./assets/m-player.png" alt="手机播放页" width="780" height="1688"></picture><figcaption>播放页 · 大封面</figcaption></figure>
+        <figure class="shot"><picture><source type="image/webp" srcset="./assets/m-lyrics.webp"><img src="./assets/m-lyrics.png" alt="手机全屏歌词" width="780" height="1688"></picture><figcaption>全屏歌词 · 跟唱</figcaption></figure>
+        <figure class="shot"><picture><source type="image/webp" srcset="./assets/m-downloads.webp"><img src="./assets/m-downloads.png" alt="手机下载中心" width="780" height="1688"></picture><figcaption>下载中心 · 合并下载</figcaption></figure>
       </div>
     </div>
   </section>
