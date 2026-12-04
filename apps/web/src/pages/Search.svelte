@@ -6,6 +6,7 @@
   import TrackRow from '../components/media/TrackRow.svelte';
   import MvCard from '../components/media/MvCard.svelte';
   import Tile from '../components/media/Tile.svelte';
+  import Icon from '../components/ui/Icon.svelte';
 
   type Tab = 'song' | 'artist' | 'album' | 'playlist' | 'mv';
   const SOURCES: [string, string][] = [['netease', '网易'], ['qq', 'QQ'], ['kugou', '酷狗'], ['bilibili', 'B站']];
@@ -34,6 +35,40 @@
 
   let history = $state<string[]>((() => { try { return JSON.parse(localStorage.getItem('cadence.searchHistory') ?? '[]'); } catch { return []; } })());
   const groups = $derived<VersionGroup<Track>[]>(groupVersions(tracks));
+
+  // 输入建议：历史匹配 + 轻量联想（只取歌名/艺人，不做完整解析，避免限流）
+  let suggestions = $state<{ title: string; artist: string }[]>([]);
+  let suggestOpen = $state(false);
+  let suggestTimer: ReturnType<typeof setTimeout> | null = null;
+  let inputEl = $state<HTMLInputElement | null>(null);
+
+  function closeSuggest() { suggestOpen = false; }
+
+  function onInput() {
+    if (suggestTimer) clearTimeout(suggestTimer);
+    const k = q.trim();
+    if (!k) { suggestions = []; suggestOpen = false; return; }
+    const hist = history.filter((h) => h.toLowerCase().includes(k.toLowerCase())).slice(0, 4).map((h) => ({ title: h, artist: '历史搜索' }));
+    suggestions = hist;
+    suggestOpen = true;
+    suggestTimer = setTimeout(async () => {
+      try {
+        const d = await fetch('/api/search?q=' + encodeURIComponent(k) + '&type=song&limit=6&source=' + source).then((r) => r.json());
+        if (d.ok) {
+          const rows = (d.data.tracks ?? []).map((t: Track) => ({ title: t.title, artist: t.artist }));
+          // 保留历史项在前，联想去重
+          const seen = new Set(hist.map((h) => h.title));
+          suggestions = [...hist, ...rows.filter((r: { title: string }) => !seen.has(r.title))].slice(0, 8);
+        }
+      } catch { /* 建议失败不影响搜索 */ }
+    }, 350);
+  }
+
+  function chooseSuggest(s: { title: string; artist: string }) {
+    q = s.title;
+    closeSuggest();
+    void run(s.title);
+  }
 
   async function run(keyword?: string, nextTab?: Tab) {
     const k = (keyword ?? q).trim();
@@ -69,9 +104,23 @@
   $effect(() => { void run(); });
 </script>
 
-<div class="searchbar">
-  <input type="text" bind:value={q} onkeydown={(e) => e.key === 'Enter' && run()} placeholder="搜索歌曲 / 歌手 / 专辑 / 歌单 / MV" />
-  <button class="primary" onclick={() => run()} disabled={loading}>{loading ? '…' : '搜索'}</button>
+<div class="searchBarWrap">
+  <div class="searchbar">
+    <input type="text" bind:this={inputEl} bind:value={q} oninput={onInput} onfocus={() => { if (suggestions.length) suggestOpen = true; }}
+      onkeydown={(e) => { if (e.key === 'Enter') { closeSuggest(); run(); } if (e.key === 'Escape') closeSuggest(); }}
+      placeholder="搜索歌曲 / 歌手 / 专辑 / 歌单 / MV" autocomplete="off" />
+    <button class="primary" onclick={() => { closeSuggest(); void run(); }} disabled={loading}>{loading ? '…' : '搜索'}</button>
+  </div>
+  {#if suggestOpen && suggestions.length}
+    <div class="suggest" role="listbox" aria-label="搜索建议">
+      {#each suggestions as s (s.title + s.artist)}
+        <button role="option" aria-selected="false" onclick={() => chooseSuggest(s)}>
+          <Icon name="search" size={13} />
+          <span class="sTitle">{s.title}</span><span class="sArtist">{s.artist}</span>
+        </button>
+      {/each}
+    </div>
+  {/if}
 </div>
 
 {#if history.length}
@@ -141,7 +190,17 @@
 {/if}
 
 <style>
-  .searchbar { display: flex; gap: 8px; margin: 4px 0 10px; }
+  .searchBarWrap { position: relative; margin-bottom: 10px; }
+  .searchbar { display: flex; gap: 8px; margin: 4px 0; }
+  .suggest { position: absolute; inset-inline: 0; top: 100%; z-index: 30; background: var(--surface);
+             border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+             padding: 4px; display: grid; gap: 2px; max-block-size: 46vh; overflow-y: auto; overscroll-behavior: contain; }
+  .suggest button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px 10px;
+                    border: 0; background: transparent; border-radius: 6px; font-size: 13px; color: var(--text); }
+  .suggest button:hover { background: var(--surface-2); }
+  .suggest .sTitle { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .suggest .sArtist { flex: 0 0 auto; max-width: 40%; font-size: 11px; color: var(--muted);
+                      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .searchbar input { flex: 1 1 auto; min-width: 0; }
   .history { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--surface); }

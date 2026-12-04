@@ -126,7 +126,9 @@
 
 - 睡眠定时：Now Playing 里 15/30 分钟，实测点 15 分钟 → pill「定时 14:59」
 - 队列触屏排序：加 ↑/↓ 按钮（HTML5 拖拽在触屏不可靠）
-- 未做：SQLite 迁移（仍 JSON）、PWA manifest、搜索建议下拉
+- PWA manifest 已补（`apps/web/public/manifest.webmanifest`，standalone / 主题色 / SVG 图标），站点可安装；未做离线缓存，原因是票据与搜索必须实时，`sw.js` 是 StreamSaver 下载 worker 不能复用。
+- 搜索建议已补：输入 350ms 联想（历史优先 + `/api/search?type=song&limit=6` 只取歌名/艺人），三尺寸实测 6 条、无溢出、0 console error；截图 `test/shots/v9/search-suggest-*`。
+- 未做：SQLite 迁移（仍 JSON，用户口径是 JSON 数据文件全部入库）
 
 ### 限流缓解（本轮新增）
 

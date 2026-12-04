@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Cadence 多音源在线音乐",
+  "short_name": "Cadence",
+  "description": "网易云 / QQ / 酷狗 / B站，一个页面里搜歌、听歌、看歌词、追 MV。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fafaf8",
+  "theme_color": "#fafaf8",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
