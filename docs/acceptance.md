@@ -560,3 +560,12 @@ MV 页改进：每页 24→48 条、页头显示「官方 MV 库约 5000 支，�
 - 完成度高且有在线站点：`ringsaturn/xue`（★43，今日推送，浏览器回放 GFS/ECMWF/AIFS + 雷达 + 卫星，最接近用户描述的「多帧云图」）、`RadrView`（★17，NEXRAD 250m 实时雷达 + 风场，有官网）、`web-weather`（★53，中文，有站）、`air-atlas`（★13，有站）、`SeeYou`（★20，3D 地球 live 图层）。
 - 地形/ArcGIS：`ArcGIS-Pro-MCP`（★89，2026-11 仍推送）、`ArcGIS-Pro-Bridge-MCP-Server`（★109）、`DEMStudio`（Rust+Tauri+OpenGL）、`Topographic-Relief-of-the-USA`（中文 3D 地形）；日本地形源 `gsj_numerical_png_terrain_provider`。
 - 用户「宇宙运镜到地球 + 高精度云图」判断：可行，数据层取 Himawari/GOES/FY-4B 多帧 → 帧间光流插值 → Three.js/Cesium 球面纹理 + 相机关键帧，不必上真实体积云。见文档第五节。
+
+## M33 — Himawari 真球多图层运镜原型（2026-12-04）
+
+用户否决 billboard，要求真球 + 多图层融合 + 自主运镜，并指示「不要试路径，搜现成遥感/GIS 数据项目」。
+
+- 数据源项目已搜并写入 `docs/himawari-3d-prototype.md` 第七节：`eodag`(★444 多源 EO 聚合)、`earthaccess`(★657 NASA)、`cdsapi`(★325 Copernicus)、`sentinelhub-py`(★916)、`modisfast`(★44 MODIS/VIIRS/GPM)、`bhoonidhi-downloader`(★22 ISRO)、`geo-downloader`(★468)；Himawari 现成下载脚本 `acolite/himawari/query_download.py` / `jpcopela/earth-now/satellites.py` / `geosat-mosaic/himawari.py`。
+- 真球原型 `site/himawari-demo/globe.html` 已跑通：Three.js `SphereGeometry` + 自定义 GLSL 融合 Blue Marble 地表 / bump 夜光近似 / 静态云层 / Himawari 真彩色圆盘（按东经 140° 正交投影叠加，边缘羽化）/ 大气散射；三滑杆实时调权 + 12 秒相机关键帧运镜。0 console error。
+- 截图证明真球透视：`test/shots/v9/globe-multilayer-1.png` → `-2.png`（推近后地表随球面弯曲、东南亚随旋转移动）；Himawari 叠加验证：`globe-himawari-layer.png`（西太平洋云系变密、澳大利亚真彩色）。
+- 诚实差距：电影级调色（Baselight）、真实夜光贴图、多时相序列、原始通道数据尚未实现，文档第八节列明。
