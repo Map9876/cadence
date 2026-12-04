@@ -551,3 +551,12 @@ MV 页改进：每页 24→48 条、页头显示「官方 MV 库约 5000 支，�
 - 「我的」页顶部加「站点统计 ›」胶囊链接指向 `/admin`，实测可点击、跳转后两张统计表正常显示。
 - `docs/architecture-projects-research.md` 第九节按用户要求放开项目类型：票务（seatlock）、面试刷题（mianshiya）、IM（xunqiao-im / realtime-chat）、电商（ox-shopping / forgeerp）、打车（Ride-Hailing）、系统设计（System-Design）、AI 全流程（satkuru 订单系统等），共 20 个近期项目，API 核过时间/语言/简介。
 - 结论：Redis/ES/Kafka/Spring Boot 是「规模问题」的通用解，不是动漫站专属——票务用 Redis 锁防超卖、IM 用 Redis Pub/Sub 跨服务器、电商用 BullMQ 后台任务、面试/股票用 ES 混合检索 + RAG。
+
+## M32 — 气象 / 三维地球 / 地形渲染项目调研（2026-12-04）
+
+用户要求搜气象类网站（热力图、柱状图+折线、真实数据源）与三维可运镜卫星云图 / 地形渲染项目，多搜几十个、看项目介绍和有无网站图片、判断完成度。
+
+- 调研文档：`docs/weather-visualization-research.md`，GitHub API 多轮关键词组合（`weather visualization` / `3d globe weather satellite` / `himawari satellite` / `weather radar 3d` / `volumetric cloud rendering` / `dem terrain visualization` / `arcgis pro` / `Relief terrain map` / `jma weather data api` / `noaa weather climate dashboard` 等），逐个 API 核 star / 创建 / 推送 / homepage / description。
+- 完成度高且有在线站点：`ringsaturn/xue`（★43，今日推送，浏览器回放 GFS/ECMWF/AIFS + 雷达 + 卫星，最接近用户描述的「多帧云图」）、`RadrView`（★17，NEXRAD 250m 实时雷达 + 风场，有官网）、`web-weather`（★53，中文，有站）、`air-atlas`（★13，有站）、`SeeYou`（★20，3D 地球 live 图层）。
+- 地形/ArcGIS：`ArcGIS-Pro-MCP`（★89，2026-11 仍推送）、`ArcGIS-Pro-Bridge-MCP-Server`（★109）、`DEMStudio`（Rust+Tauri+OpenGL）、`Topographic-Relief-of-the-USA`（中文 3D 地形）；日本地形源 `gsj_numerical_png_terrain_provider`。
+- 用户「宇宙运镜到地球 + 高精度云图」判断：可行，数据层取 Himawari/GOES/FY-4B 多帧 → 帧间光流插值 → Three.js/Cesium 球面纹理 + 相机关键帧，不必上真实体积云。见文档第五节。
