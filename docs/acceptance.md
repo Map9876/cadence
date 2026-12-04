@@ -128,7 +128,10 @@
 - 队列触屏排序：加 ↑/↓ 按钮（HTML5 拖拽在触屏不可靠）
 - PWA manifest 已补（`apps/web/public/manifest.webmanifest`，standalone / 主题色 / SVG 图标），站点可安装；未做离线缓存，原因是票据与搜索必须实时，`sw.js` 是 StreamSaver 下载 worker 不能复用。
 - 搜索建议已补：输入 350ms 联想（历史优先 + `/api/search?type=song&limit=6` 只取歌名/艺人），三尺寸实测 6 条、无溢出、0 console error；截图 `test/shots/v9/search-suggest-*`。
-- 未做：SQLite 迁移（仍 JSON，用户口径是 JSON 数据文件全部入库）
+- SQLite 迁移已完成：`apps/api/src/lib/store.ts` 改用 Node 24 内置 `node:sqlite`（`DatabaseSync`），零新增依赖、零新增进程（**不需要 Go 服务器**）。对外函数签名与路由不变，前端无感。
+  - 表 `rows(kind,did,item_id,payload,at)`，主键去重、按 kind/did 限长（favorite 500 / history 200 / fav_playlist 200 / recent_playlist 100），WAL + NORMAL。
+  - 旧 `data/library.json` 首次读取时按 did+kind 懒迁移；迁移前备份在 `/tmp/cadence-library-json-backup.json`。
+  - 实测：旧 did `test-did-0001` 收藏 1 条（海阔天空）、历史 1、歌单 1 均迁入；新写入去重（同 trackId 仍 1 行）；删库重建后从 JSON 自动回填，重启后写入仍可读。
 
 ### 限流缓解（本轮新增）
 
