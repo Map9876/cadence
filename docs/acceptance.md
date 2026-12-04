@@ -578,3 +578,13 @@ MV 页改进：每页 24→48 条、页头显示「官方 MV 库约 5000 支，�
 - 论文与管线文档：`docs/volumetric-cloud-render-pipeline.md`，三条路线（大气科学 CTH 反演 / 图形学卫星图造型 / CVPR 可微渲染）+ 八步离线管线（HSD+HCAI 对齐 → 云掩膜相态 → 顶底高度 → 光学厚度消光 → 球壳 VDB → Perlin-Worley 侵蚀 → Houdini Karma 或 Blender Cycles 渲染 → EXR 分 pass 后期）+ 时间序列方案（独立相机曲线 + 云按帧/光流插值）。
 - 关键论文：CVPR 2025 `rendervous/cloudy_project`（单视图体积云重建，有代码）；EGUsphere 2023 Brüning Res-UNet（静止卫星 2D→3D，Zenodo 有代码）；Pacific Graphics 2013 Yuan et al.（卫星图推顶高/厚度/消光，PDF 开放）；SIGGRAPH 2015 Nubis 及 2017/2022/2023 续作；CGF 2017 Zhang et al.（温度递减率建模）。
 - 诚实结论：没有 Himawari→VDB 的端到端开源工具；最小验证目标改为「一帧 HSD+HCAI → 一块 VDB → Blender Cycles 渲染一张 4K 图」。
+
+## M35 — Shader 实操来源与管线密度调研（2026-12-04）
+
+用户纠正：论文数学太宽泛，具体 shader 来自游戏引擎 course notes / Shadertoy / 光影包 / 博客；并点名 `neilsonnn/toy-rain-webgpu` 说明外部渲染方向不同但效果优秀。
+
+- 文档：`docs/shader-learning-sources.md`，八节。
+- 一手 shader 来源：Nubis 2015/2017（Perlin-Worley、weather map、RGBA 通道打包 R=Direct/G=AtmosphericBlend/B=Ambient/A=Alpha、深度剔除、reprojection）、Frostbite 2016（能量守恒积分、4 次朝太阳指数步长、temporal EMA+重投影、32×32×16 aerial LUT）、UE5 源码级拆解（1/4 RT → CheckerboardMinMax 深度 → bilateral 7×7 上采样）、Minecraft Photon（64³ Worley 纹理、scattering.dat 3D LUT、Iris pass 顺序）、Shadertoy（IQ XslGRr / Himalays MdGfzh / Frostbite MdlyDs）、中文实战（qiutang98 带完整代码、网易雷火、plumephp）。
+- 用户贴的「各向同性扩散 / 256×256×16 体素 / 2.5ms / Photon 塑型 / 关 TAA 全分辨率 composite+aerial」已对位到具体技术：3D volume diffusion smoothing + Nubis 噪声塑形 + course notes 的优化 pass 反面。
+- `toy-rain-webgpu` 分析：React+Three.js/WebGL 场景 + WebGPU compute 算雨的混合架构；`src/glass/rain/` 下 storm/fluid/hydrology/curtain/impact/squalls/film/audio 每个现象一个模块，preset 可 JSON 归档、音频与视觉同步、性能预算面板。**值得抄的是管线密度而不是雨本身**。
+- 搜索方法论：按底层现象搜（planetary scale LOD / optical flow cloud motion / dual lobe HG / anisotropic diffusion filtering），而不是搜"weather rendering"；论文 API 命令见 gpu-env 文档。
