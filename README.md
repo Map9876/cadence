@@ -45,7 +45,7 @@ Logo 由开放素材 [Twemoji](https://twemoji.twitter.com/)（CC-BY 4.0）经 O
 
 | 项目 | 用途 |
 |---|---|
-| Map9876/Animaku-edgeone | Hono 分层架构母版、票据字段、CDN 缓存分级 |
+| **uerax/Animaku**（原作者，<https://github.com/uerax/Animaku/>；我们参考的是 EdgeOne 分支 `Map9876/Animaku-edgeone`，其上游 forks 自 `a1m67/Animaku`） | Hono 分层架构母版、票据字段、CDN 缓存分级 |
 | NeteaseCloudMusicApiEnhanced/api-enhanced | 网易云 weapi/eapi 签名与游客 cookie |
 | UnblockNeteaseMusic/server（LGPL-3.0） | 解锁核心，仅通过独立进程 + HTTP 调用，不 import |
 | pepe-home/Pterosaur | 手机 UI 主参考与 Range 流代理 |

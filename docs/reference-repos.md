@@ -19,7 +19,7 @@
 
 | 仓库（源） | 角色 | 我们抄什么（具体位置） |
 |---|---|---|
-| **Map9876/Animaku-edgeone** | 全站架构母版（Hono 分层） | `apps/server/src/routes|lib|db/repositories` 的分层口径；ticket 字段设计（自己重写）；`cdn-cache-headers` 分级 TTL；无 DB 时无状态降级 |
+| **uerax/Animaku** — 原作者，<https://github.com/uerax/Animaku/>；本项目实际参考的是 EdgeOne 部署分支 `Map9876/Animaku-edgeone`（GitHub API 显示它 fork 自 `a1m67/Animaku`；原地址当前 404，按用户口径仍署原作者） | 全站架构母版（Hono 分层） | `apps/server/src/routes|lib|db/repositories` 的分层口径；ticket 字段设计（自己重写）；`cdn-cache-headers` 分级 TTL；无 DB 时无状态降级 |
 | **NeteaseCloudMusicApiEnhanced/api-enhanced** | 网易云 API 全量 + unblock 分支 | `module/song_url_v1.js`（`level` 全集 + `unblock` 语义）；`module/song_url_match.js`（`matchID`）；`module/register_anonimous.js`（XOR+MD5+Base64 游客 cookie）；`util/request.js`（weapi/eapi/xeapi 分派）→ `providers/netease/*` |
 | **UnblockNeteaseMusic/server**（enhanced, LGPL-3.0） | 解锁核心 | `src/provider/match.js` 返回 `{url,br,size,md5,source,duration}`；`src/consts.js` provider 表与顺序；`src/hook.js` 触发条件 `freeTrialInfo || br<MIN_BR`。**只走 `services/unm` 进程 + HTTP，不 import** |
 | **pepe-home/Pterosaur** | 手机端 UI 主参考 + 流代理 | `apps/server/src/audioFetch.ts`（Range 透传、206、候选 failover）；`packages/core/src/sources/netease*.ts`（weapi/eapi 签名）；`sources/bilibili.ts`（WBI、`rankAudioUrls`、`streamHeaders`）；`cli/login.ts` 设备码扫码。三处必须修：简介无展开、卡顿、无底部播放条 |
@@ -40,7 +40,7 @@
 | **LingyunStudio/RustMusic** | 播放器/降级 | `src-tauri/src/netease.rs`：`level` 非会员自动回落；设置页歌词偏移控件的挤压防护 |
 | **AritxOnly/MeloX-Overtone** | 多端播放器 | iOS / Apple Watch / Siri 的播放状态同步；UI 一致性 |
 | **ColdP/AuraPlayer** | 主题与播放器 | follow-cover 主题与平滑颜色过渡；audio/library 状态组织 |
-| **Map9876/Animaku-edgeone** | 同 B 节 | 首页瀑布流与卡片节奏参考（圆角收敛到 8–10px 的对照） |
+| **uerax/Animaku**（原作者，同 B 节） | 同 B 节 | 首页瀑布流与卡片节奏参考（圆角收敛到 8–10px 的对照） |
 | **licpp/BiliMusic-Desktop** | 同 A 节 | Apple Music 式页面壳 + 四态随机的完整组合 |
 
 ## D. 歌词 / 加密格式（5 个）
