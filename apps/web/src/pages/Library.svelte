@@ -10,7 +10,7 @@
 
   async function play(p: PlaylistLite) {
     playingId = String(p.id);
-    await playPlaylist(p);
+    await playPlaylist(p, 'library:playlist');
     playingId = '';
   }
 </script>

@@ -536,3 +536,12 @@ MV 页改进：每页 24→48 条、页头显示「官方 MV 库约 5000 支，�
 - 端到端：浏览器播放 → 拿会话 → 发签名心跳 → admin 双管道均有数据（strict 2 / sections 8），0 console error。
 
 架构型项目调研见 `docs/architecture-projects-research.md`（32 个项目：Redis / ES / Spring Boot / Claude Code 参与开发的动漫·视频·音乐站）。
+
+## M30 — 统计入口补全、favicon 与近期项目补充（2026-12-04）
+
+| 项 | 处理 |
+|---|---|
+| 「右边热门按钮播放不统计」 | `player.setQueue`/`TrackRow` 增加路由兜底 `sectionOf()`：未显式传来源时按当前页推断（home→`home:other`、charts→`charts:list`、bili→`bili:feed` 等）；QuickRail 热榜与常听歌单、Library 页播放通过 `playPlaylist(p, section)` 显式传 `shortcut:hot-chart` / `shortcut:recent-playlist` / `library:playlist`。实测点热榜后 `cadence.listen.sections` 有对应条目 |
+| favicon「中间有横线」 | 早期 logo 是 Twemoji 72px 像素图经 OpenCV 描摹，耳罩间细线被连成横带。改用 OpenMoji 原生 SVG 路径重绘为品牌配色（粉耳罩＋浅粉头梁＋深墨描边），无横线、48px 可辨；README 与设计文档署名改 CC BY-SA 4.0 |
+| 用户关于域名 | 前端同源 `/api`，Vite 本地代理到 8788；CNB 只把 5180/8788 映射为 `q92patbrq0-<port>.cnb.run`，不需要正则替换域名 |
+| 近期项目补充 | `docs/architecture-projects-research.md` 第八节：按 `created:>2026-06-01` + commit search 重搜，8 个近期项目 + 7 个带 `Co-Authored-By: Claude` 的近期 commit；诚实结论：三者交集（agent 署名 + 动漫视频站 + Redis/ES/Spring）只有 sanye-anime 与 filasette |

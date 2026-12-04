@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+await p.goto('http://127.0.0.1:5180/', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(3000);
+await p.evaluate(() => localStorage.removeItem('cadence.listen.sections'));
+await p.getByRole('button', { name: '播放今日热歌榜' }).click();
+await p.waitForTimeout(6000);
+const sec = await p.evaluate(() => JSON.parse(localStorage.getItem('cadence.listen.sections') || '{}'));
+console.log('sections', JSON.stringify(sec));
+await b.close();

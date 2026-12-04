@@ -22,7 +22,7 @@
 
 [下载 MP4 演示](docs/assets/demo.mp4)
 
-Logo 由开放素材 [Twemoji](https://twemoji.twitter.com/)（CC-BY 4.0）经 OpenCV 边缘提取与分色重绘，生成脚本 `scripts/make-logo.py`。
+Logo 基于开放素材 [OpenMoji](https://openmoji.org/)（CC BY-SA 4.0）的矢量路径，重绘为品牌配色；早期 Twemoji（CC-BY 4.0）像素描摹版见 `docs/assets/` 与 `scripts/make-logo.py`。
 
 ## 本项目抄袭或使用了以下项目
 

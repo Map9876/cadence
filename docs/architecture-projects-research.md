@@ -88,3 +88,42 @@
 - 未调 GitHub API 实时核对 star / 最近提交；清单按公开 README 摘要整理，规模判断仅定性。
 - 部分仓库经镜像站转述，链接建议二次确认。
 - 除 #16/#17/#18 外，没有确凿证据标注 AI 参与开发。
+
+## 八、补充：最近几个月（2026-06 之后）＋ commit 有 agent 署名
+
+用户反馈第一版「搜的这些比较老，好几年前的，commiter 都没有那些 agent」。这节用 GitHub API 按 `created:>2026-06-01` 和 commit search（`"Co-Authored-By: Claude" committer-date:>2026-06-01`）重搜。
+
+### A. 近期（2026-08 ~ 12）动漫/视频/音乐 + Redis/ES/Spring，API 核过创建时间
+
+| 项目 | 创建 | 最近 push | 栈 | 简介 |
+|---|---|---|---|---|
+| [sanye66/sanye-anime](https://github.com/sanye66/sanye-anime) | 2026-08-11 | 2026-10-26 | Java / Vue3 / Spring Cloud | PC Web 动漫发现 + AI 助手；**commit 有 Claude 署名**（`chore(github): 补齐仓库协作入口与专项门禁触发`） |
+| [zhizhi0212/CheeseTV](https://github.com/zhizhi0212/CheeseTV) | 2026-11-20 | 2026-12-01 | Java / Spring Boot | 分片上传 + JWT + 评论，视频平台后端 |
+| [iraelie251006/streammesh](https://github.com/iraelie251006/streammesh) | 2026-11-01 | 2026-12-01 | Java / Spring Boot | 事件驱动视频流：Kafka + Redis + PostgreSQL |
+| [foorgange/VidFlow](https://github.com/foorgange/VidFlow) | 2026-08-21 | 2026-12-03 | Java | 长视频内容理解 + AI 解析总结与问答 |
+| [SyedBurhanShahBukhari/animes-watch-ai-recommendations](https://github.com/SyedBurhanShahBukhari/animes-watch-ai-recommendations) | 2026-12-03 | 2026-12-03 | Gemini + Redis + PostgreSQL | AI 动漫推荐 + 语义检索（仓库当前空，仅 README） |
+| [MickSlash/filasette](https://github.com/MickSlash/filasette) | 2026-11-30 | 2026-11-30 | Rust API + Remix + Expo | 影视动漫目录；**3 条 commit 有 Claude 署名**（Gitleaks/CI 相关） |
+| [whispelyn-byte/LilacAnime-server](https://github.com/whispelyn-byte/LilacAnime-server) | 2026-10-10 | 2026-10-10 | JS / Vercel + Upstash Redis | 动漫观看记录跨设备同步 |
+| [aniruthramidi/soundsphere](https://github.com/aniruthramidi/soundsphere) | 2026-09-27 | 2026-10-28 | JS | 社交音乐流 + 个性化推荐 |
+
+### B. commit 明确带 `Co-Authored-By: Claude` 且近期活跃（不限动漫，架构可借鉴）
+
+来自 GitHub **commit search**（不是 repo search——repo 搜索不索引 commit message）：
+
+| 项目 | 日期 | commit 标题 | 可借鉴点 |
+|---|---|---|---|
+| [gitpancake/flashcastr](https://github.com/gitpancake/flashcastr) | 2026-12-03 | Harden live API routes: rate limit, redis error handling | 直播 API 限流 + Redis 错误处理 |
+| [redis/docs](https://github.com/redis/docs) | 2026-11-30 | Iris: set up the CLI for Redis Cloud | 官方 Redis 文档由 Claude 参与 |
+| [AlyMohamedd/reviewloop](https://github.com/AlyMohamedd/reviewloop) | 2026-12-01 | H-01: loopback-only ports and a required Redis… | Redis 安全基线与回环端口 |
+| [jayson-odoo/foundryx-shared-service](https://github.com/jayson-odoo/foundryx-shared-service) | 2026-11-04 | sync Redis clients use bounded timeouts | Redis 超时治理 |
+| [txloc1909/loxpp](https://github.com/txloc1909/loxpp) | 2026-11-10 | add the sorted-sets stages to the Redis… | ZSET 实战 |
+| [sidchi/tax-engine](https://github.com/sidchi/tax-engine) | 2026-11-25 | Scaffold: Kotlin 2.1 + Spring Boot 3.5 | 现代 Spring 脚手架 |
+| [jeka-dev/demo-springboot-simple](https://github.com/jeka-dev/demo-springboot-simple) | 2026-11-27 | Java 25 and Spring Boot 4 | 最新栈 |
+
+**诚实结论**：最近 6 个月、明确带 agent 署名、同时又是「动漫/视频/音乐站 + Redis/ES/Spring Boot」的项目，只找到 `sanye66/sanye-anime` 和 `MickSlash/filasette`（后者是 Rust/Remix 不是 Java 中间件栈）。这个交集本来就小——多数 agent 署名集中在工具链/基础设施仓库，业务站用 agent 的不一定署名。第一版的老项目仍然是学习 Redis/ES/Spring 架构的主力素材；这一节的近期项目用来看「现在的人怎么组织这些技术」。
+
+### C. 对你「认知边界」那段的回应（写进文档备查）
+
+用户观点：只会 Python/Flask/Vue 这些关键词时，写出来的站再迭代也像个人项目、要缝缝补补；知道 Redis/ES/Spring Boot/HLL 这些关键词后，开发可能性才打开；AI 时代只要知道关键词就能让 agent 复刻架构，从零让 AI 用 Flask 写站效率太低。
+
+这解释了为什么这份文档的用途不是「抄代码」而是**积累关键词与架构映射**：看到「热搜」想到 ZSET、看到「海量 UV 计数」想到 HLL、看到「发布动态给 10 万粉丝」想到推拉结合收发件箱、看到「MySQL 与 ES 双写」想到 MQ 异步、看到「播放量防刷」想到会话 + 签名 + 双管道。下一轮给 agent 的需求里出现这些词，它才能直接落到对应中间件，而不是拿 Flask+JSON 硬撑。

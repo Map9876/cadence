@@ -2,6 +2,17 @@ import type { Track } from '../lib/api';
 import { library } from './library.svelte';
 import { ShuffleDeck, type ShuffleState } from '../lib/shuffle';
 import { listenStats } from './listenStats.svelte';
+import { route } from '../lib/router.svelte';
+
+/** 没显式标记来源时按当前页面兜底，保证任何入口播放都能统计 */
+const ROUTE_SECTION: Record<string, string> = {
+  home: 'home:other', charts: 'charts:list', chart: 'charts:detail', search: 'search:song',
+  mvwall: 'mv:wall', mv: 'mv:detail', artist: 'entity:artist', album: 'entity:album',
+  playlist: 'entity:playlist', bili: 'bili:feed', library: 'library', downloads: 'downloads',
+};
+export function sectionOf(explicit: string) {
+  return explicit || ROUTE_SECTION[route.name] || 'other:' + route.name;
+}
 
 export type PlayState = 'idle' | 'resolving' | 'ready' | 'failed';
 export interface UnlockInfo { strategy: string; provider: string; actualBr: number | null; container?: string }
@@ -233,7 +244,7 @@ class PlayerStore {
   setQueue(list: Track[], startAt = 0, section = '') {
     this.queue = list;
     this.index = startAt;
-    listenStats.setSection(section);
+    listenStats.setSection(sectionOf(section));
     if (this.shuffle) {
       this.deck.reset();
       this.deck.observe(this.shuffleItems(), list[startAt]?.trackId ?? '');

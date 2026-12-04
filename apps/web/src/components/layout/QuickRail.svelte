@@ -35,14 +35,14 @@
     hideHint();
     if (busy) return;
     busy = true;
-    const ok = await playPlaylist({ id: HOT_ID, name: '热歌榜' });
+    const ok = await playPlaylist({ id: HOT_ID, name: '热歌榜' }, 'shortcut:hot-chart');
     busy = false;
     flash(ok ? '热歌榜已开始播放' : '热歌榜加载失败');
   }
 
   async function playOne(p: PlaylistLite) {
     hideHint();
-    const ok = await playPlaylist(p);
+    const ok = await playPlaylist(p, 'shortcut:recent-playlist');
     if (ok) { open = false; flash('已播放：' + p.name); }
   }
 

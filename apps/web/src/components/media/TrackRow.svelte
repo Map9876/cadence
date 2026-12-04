@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Track } from '../../lib/api';
-  import { player } from '../../stores/player.svelte';
+  import { player, sectionOf } from '../../stores/player.svelte';
   import { versionTag } from '../../lib/group';
   import { library } from '../../stores/library.svelte';
   import { listenStats } from '../../stores/listenStats.svelte';
@@ -25,7 +25,7 @@
 
   function play() {
     if (rows?.length) player.setQueue(rows, index ?? 0, section);
-    else { listenStats.setSection(section); void player.playTrack(track); }
+    else { listenStats.setSection(sectionOf(section)); void player.playTrack(track); }
   }
 </script>
 

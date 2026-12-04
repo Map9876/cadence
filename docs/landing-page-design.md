@@ -69,8 +69,8 @@ README 与发布页都只引用这一组手机截图，桌面截图不再出现�
 
 ## 四、Logo 与 favicon
 
-- 源素材：Twemoji 耳机插图（CC-BY 4.0）。
-- 方法：Pillow 放大 → OpenCV KMeans 颜色量化 → 逐色 `findContours` → `approxPolyDP` 平滑 → 输出分层 `<path fill>`，每个封闭区域单一颜色。
+- 源素材：OpenMoji 耳机插图原生 SVG（CC BY-SA 4.0），重绘为品牌粉色；早期 Twemoji（CC-BY 4.0）经 OpenCV 描摹的版本保留在 `docs/assets/`。
+- 方法：直接取原生矢量路径改 fill/stroke；早期方法为 Pillow 放大 → OpenCV KMeans 颜色量化 → 逐色 `findContours` → `approxPolyDP` 平滑 → 分层 `<path fill>`。用户反馈早期版「中间有横线」（72px 像素描摹的副作用），故改为原生矢量。
 - 产物：`site/logo.svg`、`site/brand-mark.svg`、`site/favicon.svg`；已接入站点 `index.html` 的 `rel="icon"` / `apple-touch-icon` / `og:image`。
 - 脚本：`scripts/make-logo.py`，可重复生成。
 
