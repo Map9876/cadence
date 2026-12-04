@@ -60,12 +60,15 @@ class PlayerStore {
     this.lastAudioTime = el.currentTime || 0;
     el.addEventListener('play', () => { this.playing = true; this.lastAudioTime = this.audio?.currentTime ?? 0; });
     el.addEventListener('pause', () => { this.playing = false; this.lastAudioTime = this.audio?.currentTime ?? 0; });
-    el.addEventListener('seeking', () => { this.lastAudioTime = this.audio?.currentTime ?? 0; });
+    el.addEventListener('seeking', () => {
+      if (this.playing) listenStats.tick(0, this.audio?.currentTime ?? 0, true);
+      this.lastAudioTime = this.audio?.currentTime ?? 0;
+    });
     el.addEventListener('timeupdate', () => {
       if (this.audio) { this.position = this.audio.currentTime; this.duration = this.audio.duration || 0; }
       // 用户端听歌统计：只累计真实播放的媒体进度差
       const t = this.audio?.currentTime ?? 0;
-      if (this.playing) listenStats.tick(t - this.lastAudioTime);
+      if (this.playing) listenStats.tick(t - this.lastAudioTime, t, false);
       this.lastAudioTime = t;
       const now = Date.now();
       if (this.current && this.audio && now - this.lastSaved > 3000 && this.audio.currentTime > 3) {

@@ -2,7 +2,8 @@
   type Section = { section: string; clicks: number; seconds: number };
   type Daily = { day: string; section: string; clicks: number; seconds: number };
   let days = $state(30);
-  let data = $state<{ days: number; sections: Section[]; daily: Daily[] }>({ days: 30, sections: [], daily: [] });
+  type Strict = { section: string; seconds: number; sessions: number; beats: number };
+  let data = $state<{ days: number; sections: Section[]; daily: Daily[]; strict: Strict[] }>({ days: 30, sections: [], daily: [], strict: [] });
   let error = $state('');
   let loading = $state(false);
 
@@ -29,7 +30,7 @@
 </script>
 
 <h1>站点统计</h1>
-<p class="muted tiny">匿名汇总：只有板块 ID 与播放秒数，不含曲目或用户身份。</p>
+<p class="muted tiny">双管道：实时近似（立即累加，展示用）＋ 严格去重（会话级 HMAC 校验后落账，结算用）。只有板块 ID 与播放秒数。</p>
 
 <div class="range">
   {#each [7, 30, 90] as d (d)}<button class:on={days === d} onclick={() => (days = d)}>{d} 天</button>{/each}
@@ -43,6 +44,19 @@
   <div><b>{fmtDur(data.sections.reduce((a, s) => a + s.seconds, 0))}</b><small>听歌时长</small></div>
 </div>
 
+<h3 class="subhead">严格去重（会话＋签名校验）</h3>
+<table>
+  <thead><tr><th>板块</th><th>有效会话</th><th>有效时长</th><th>心跳数</th></tr></thead>
+  <tbody>
+    {#each data.strict as s (s.section)}
+      <tr><td>{label(s.section)}</td><td>{s.sessions}</td><td>{fmtDur(s.seconds)}</td><td>{s.beats}</td></tr>
+    {:else}
+      <tr><td colspan="4" class="muted">暂无通过校验的会话</td></tr>
+    {/each}
+  </tbody>
+</table>
+
+<h3 class="subhead">实时近似（可容忍误差）</h3>
 <table>
   <thead><tr><th>板块</th><th>点击</th><th>时长</th><th>占比</th></tr></thead>
   <tbody>
@@ -61,6 +75,7 @@
 
 <style>
   h1 { font-size: 18px; margin: 4px 0 2px; }
+  .subhead { font-size: 13px; margin: 16px 0 6px; }
   .range { display: flex; gap: 6px; align-items: center; margin: 12px 0; }
   .range button { font-size: 12px; padding: 4px 12px; border-radius: 999px; }
   .range button.on { background: var(--text); color: #fff; }

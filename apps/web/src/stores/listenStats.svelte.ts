@@ -28,9 +28,23 @@ class ListenStats {
   // 本会话待上报的增量（只含板块 ID + 秒数）
   private reportRows: Record<string, { clicks: number; seconds: number }> = {};
   private reportTimer: ReturnType<typeof setInterval> | null = null;
+  // 小站版 WBI：服务端签发的会话与短期密钥
+  private sid = '';
+  private secret = '';
+  private exp = 0;
+  private progress = 0;
+  private seekFlag = false;
+  private sessionPromise: Promise<void> | null = null;
 
   setSection(section: string) {
-    this.section = section || '';
+    const next = section || '';
+    if (next !== this.section) {
+      // 切板块：先把上一板块积攒的增量发掉，保证一条心跳只对应一个板块、进度单调
+      if (this.section && Object.keys(this.reportRows).length) void this.flushBeat();
+      this.section = next;
+      this.progress = 0;
+      this.seekFlag = true; // 新板块进度从 0 起，服务端允许显式重置
+    }
     if (!this.section) return;
     const cur = this.sections[this.section] ?? { clicks: 0, seconds: 0 };
     cur.clicks += 1;
@@ -46,7 +60,9 @@ class ListenStats {
    * 累计真实播放秒数。调用方传 audio.currentTime 的差值（媒体进度），
    * 不用 Date.now() 墙钟差——浏览器会节流 timeupdate，墙钟差被 5s 上限削掉会导致少算。
    */
-  tick(sec: number) {
+  tick(sec: number, progress = 0, seek = false) {
+    if (seek) { this.seekFlag = true; this.progress = progress; }
+    if (Number.isFinite(progress)) this.progress = progress;
     if (!Number.isFinite(sec) || sec <= 0 || sec > 30) return;
     this.pending += sec;
     const now = new Date();
@@ -72,24 +88,71 @@ class ListenStats {
   }
 
   private startReporting() {
+    this.ensureSession();
     if (this.reportTimer) return;
-    this.reportTimer = setInterval(() => void this.flushReport(), 60_000);
+    // 心跳 20 秒一次，本地积攒批量发（B站长视频约 5s，小站没必要那么密）
+    this.reportTimer = setInterval(() => void this.flushBeat(), 20_000);
     this.reportTimer.unref?.();
     if (typeof document !== 'undefined') {
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void this.flushReport(); });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') void this.flushBeat();
+      });
+      window.addEventListener('pagehide', () => {
+        void this.flushBeat();
+        if (this.sid) void fetch('/api/usage/close', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ sid: this.sid }), keepalive: true,
+        }).catch(() => {});
+      });
     }
   }
 
-  async flushReport() {
+  private ensureSession(): Promise<void> {
+    if (this.sid && Date.now() < this.exp - 30_000) return Promise.resolve();
+    if (this.sessionPromise) return this.sessionPromise;
+    this.sessionPromise = fetch('/api/usage/session', { method: 'POST' })
+      .then((r) => r.json())
+      .then((j) => {
+        if (j?.ok) { this.sid = j.data.sid; this.secret = j.data.secret; this.exp = j.data.exp; }
+      })
+      .catch(() => { /* 离线时降级：不上报，不影响本机统计 */ })
+      .finally(() => { this.sessionPromise = null; });
+    return this.sessionPromise;
+  }
+
+  private async hmac(data: string): Promise<string> {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(this.secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(data));
+    return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  /** 发一条带签名的心跳；一次可携带多个板块的增量 */
+  async flushBeat() {
     const rows = Object.entries(this.reportRows).map(([section, v]) => ({ section, ...v }));
-    if (!rows.length) return;
+    await this.ensureSession();
+    if (!this.sid || !rows.length) return;
+    const ts = Date.now();
+    // 主板块：本轮秒数最多的那个；其余板块的秒数也一并累计到它名下会失真，
+    // 所以逐板块发心跳（签名里 section 不参与，服务端按 body.section 落账）。
+    // 正常情况只有一个板块（切换时已先 flush）；多板块兜底：逐条递增 ts
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i]!;
+      const beatTs = ts + i;
+      const seconds = Number(r.seconds.toFixed(3));
+      const seek = this.seekFlag && i === 0;
+      const progress = Number(this.progress.toFixed(3));
+      const canonical = `${this.sid}|${beatTs}|${seconds.toFixed(3)}|${progress.toFixed(3)}|${seek ? 1 : 0}`;
+      const sig = await this.hmac(canonical);
+      try {
+        await fetch('/api/usage/beat', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ sid: this.sid, ts: beatTs, sig, seconds, progress, seek, section: r.section, clicks: r.clicks }),
+          keepalive: true,
+        });
+      } catch { /* 上报失败不影响本机统计 */ }
+    }
     this.reportRows = {};
-    try {
-      await fetch('/api/usage/report', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ rows }), keepalive: true,
-      });
-    } catch { /* 上报失败不影响本机统计 */ }
+    this.seekFlag = false;
   }
 
   get totalSeconds(): number {

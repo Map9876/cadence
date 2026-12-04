@@ -524,3 +524,15 @@ MV 页改进：每页 24→48 条、页头显示「官方 MV 库约 5000 支，�
 - 上限放宽到 30 秒（仅挡异常跳变），不再因 `timeupdate` 节流丢帧。
 
 验收：模拟 58 秒播放（含一次 8 秒节流间隔），累计结果 58 秒。此前模拟暂停 2 秒再播增量为 0，修复保持。
+
+## M29 — 小站版 WBI 统计链路（2026-12-04）
+
+用户要求：「加 session_id + 服务端 HMAC 签名、上报间隔拉到 15–30 秒本地积攒批量发、服务端校验进度单调性和心跳间隔、后台区分实时近似和严格去重」。
+
+- 服务端 `apps/api/src/lib/usageSession.ts`：`POST /api/usage/session` 下发 `{sid, secret, exp}`，secret 仅该会话有效；客户端用 Web Crypto HMAC-SHA256 签 `{sid,ts,seconds,progress,seek}`；服务端校验签名（timingSafeEqual）、时间戳单调/窗口、进度单调（seek 显式放行）、心跳间隔 ≤60s、秒数与进度差 ≤2s。
+- 上报节奏 20 秒一次 + 页面隐藏/关闭时 flush；切板块先 flush 旧板块，保证一条心跳一个板块。会话结束 `POST /api/usage/close` 标记失效防复用。
+- 双管道：`usage` 表立即累加（实时近似，展示用）；`usage_strict` 按 `(sid, section)` 去重，只记通过校验的有效秒数（结算/严谨口径）。`/admin` 页分两张表显示。
+- 反作弊实测：错误签名 → `SIG_MISMATCH`；时间戳倒退 → `TS_NOT_MONOTONIC`；正常心跳 → accepted 且严格表落账 1 会话 13 秒。
+- 端到端：浏览器播放 → 拿会话 → 发签名心跳 → admin 双管道均有数据（strict 2 / sections 8），0 console error。
+
+架构型项目调研见 `docs/architecture-projects-research.md`（32 个项目：Redis / ES / Spring Boot / Claude Code 参与开发的动漫·视频·音乐站）。
