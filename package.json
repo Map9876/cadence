@@ -1,0 +1,19 @@
+{
+  "name": "cadence",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "pnpm --filter @cadence/api dev",
+    "dev:web": "pnpm --filter @cadence/web dev",
+    "dev:unm": "pnpm --filter @cadence/unm start",
+    "build": "pnpm -r build",
+    "check": "pnpm -r check",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.6"
+  }
+}

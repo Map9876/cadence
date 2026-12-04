@@ -1,0 +1,23 @@
+{
+  "name": "@cadence/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5180 --host",
+    "build": "vite build",
+    "preview": "vite preview --port 5180 --host",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "svelte": "^5.60.0",
+    "svelte-check": "^4.3.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@cadence/shared": "workspace:*",
+    "client-zip": "^2.5.1",
+    "streamsaver": "^2.0.6"
+  }
+}

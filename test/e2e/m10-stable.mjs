@@ -1,0 +1,16 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+const p = await c.newPage();
+await p.goto('http://127.0.0.1:5180/mv', { waitUntil: 'networkidle' });
+await p.waitForSelector('a.card', { timeout: 20000 });
+const top0 = await p.evaluate(() => Math.round(document.querySelector('a.card').getBoundingClientRect().top));
+const first0 = await p.locator('a.card .name').first().innerText();
+await p.locator('.row .chip', { hasText: '港台' }).first().click();
+await p.waitForTimeout(2000);
+const top1 = await p.evaluate(() => Math.round(document.querySelector('a.card').getBoundingClientRect().top));
+const first1 = await p.locator('a.card .name').first().innerText();
+const jitter = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+console.log(JSON.stringify({ top0, top1, shift: Math.abs(top1 - top0), first0, first1, overflowX: jitter }));
+await p.screenshot({ path: 'test/e2e/shots/m10-mv-hk.png' });
+await b.close();

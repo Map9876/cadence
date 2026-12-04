@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 站点地图由 scripts/gen-sitemap.mjs 生成（构建前跑一次）
+Sitemap: /sitemap.xml

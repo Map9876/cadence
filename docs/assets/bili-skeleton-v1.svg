@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="420" viewBox="0 0 390 420">
+  <rect width="390" height="420" fill="#f6f7f8"/>
+  <!-- 顶部 tab -->
+  <rect x="0" y="0" width="390" height="44" fill="#ffffff"/>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="15" fill="#61666d">
+    <text x="10" y="28">直播</text>
+    <text x="66" y="28" fill="#fb7299" font-weight="600">推荐</text>
+    <rect x="70" y="38" width="18" height="3" rx="1.5" fill="#fb7299"/>
+    <text x="122" y="28">热门</text>
+    <text x="178" y="28">动画</text>
+    <text x="234" y="28">影视</text>
+    <text x="290" y="28" fill="#c9ccd0">新</text>
+  </g>
+  <g fill="none" stroke="#61666d" stroke-width="1.6">
+    <path d="M344 17h22M344 22h22M344 27h22"/>
+    <circle cx="372" cy="22" r="7"/><path d="M377 27l5 5"/>
+  </g>
+  <path d="M0 44h390" stroke="#f1f2f3"/>
+
+  <!-- 卡片 1 左 -->
+  <g>
+    <rect x="8" y="52" width="184" height="104" rx="6" fill="#2b3a4a"/>
+    <rect x="8" y="52" width="184" height="104" rx="6" fill="url(#g1)"/>
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3a4d61"/><stop offset="1" stop-color="#1d2733"/></linearGradient></defs>
+    <text x="16" y="150" fill="#fff" font-size="11" font-family="sans-serif" opacity=".95">▶ 8.3万   弹 577</text>
+    <text x="166" y="150" fill="#fff" font-size="11" font-family="sans-serif" opacity=".95">50:37</text>
+    <circle cx="178" cy="68" r="14" fill="#fb7299" opacity=".82"/>
+    <path d="M175 63l9 5-9 5z" fill="#fff"/>
+    <text x="10" y="174" fill="#18191c" font-size="13" font-family="sans-serif">异宠嘉宾当场尿了一滴，</text>
+    <text x="10" y="192" fill="#18191c" font-size="13" font-family="sans-serif">竟被吐槽没素质？</text>
+    <rect x="10" y="204" width="18" height="14" rx="2" fill="none" stroke="#c9ccd0"/>
+    <text x="12" y="214" fill="#9499a0" font-size="9" font-family="sans-serif">UP</text>
+    <text x="33" y="215" fill="#9499a0" font-size="11" font-family="sans-serif">于谦</text>
+    <text x="182" y="215" fill="#9499a0" font-size="13" font-family="sans-serif">⋮</text>
+  </g>
+
+  <!-- 卡片 2 右 -->
+  <g>
+    <rect x="198" y="52" width="184" height="104" rx="6" fill="#6a5a4a"/>
+    <text x="206" y="150" fill="#fff" font-size="11" font-family="sans-serif" opacity=".95">▶ 1.6万   弹 21</text>
+    <text x="356" y="150" fill="#fff" font-size="11" font-family="sans-serif" opacity=".95">2:47</text>
+    <circle cx="368" cy="68" r="14" fill="#fb7299" opacity=".82"/>
+    <path d="M365 63l9 5-9 5z" fill="#fff"/>
+    <text x="200" y="174" fill="#18191c" font-size="13" font-family="sans-serif">大肥鱼唱《义务为豪大大</text>
+    <text x="200" y="192" fill="#18191c" font-size="13" font-family="sans-serif">鸡排所做的广告》纯享…</text>
+    <rect x="200" y="204" width="18" height="14" rx="2" fill="none" stroke="#c9ccd0"/>
+    <text x="202" y="214" fill="#9499a0" font-size="9" font-family="sans-serif">UP</text>
+    <text x="223" y="215" fill="#9499a0" font-size="11" font-family="sans-serif">一风之瑜</text>
+  </g>
+</svg>

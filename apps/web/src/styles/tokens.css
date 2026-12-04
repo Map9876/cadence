@@ -1,0 +1,129 @@
+:root {
+  --bg: #fafaf8;
+  --surface: #ffffff;
+  --surface-2: #f4f4f1;
+  --text: #1c1c1e;
+  --muted: #6e6e73;
+  --line: rgba(0, 0, 0, 0.07);
+  --accent: #d9432f;
+  --unlock: #2f7d5d;
+  --warn: #b26a00;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+button, input, select { font: inherit; color: inherit; }
+
+button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+button:active { transform: scale(0.98); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+input[type="text"], input[type="url"] {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 9px 12px;
+  min-width: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.muted { color: var(--muted); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.pill { border-radius: 999px; padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); }
+.pill.ok { color: var(--unlock); border-color: color-mix(in srgb, var(--unlock) 35%, transparent); }
+.pill.bad { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.pill.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+
+/* ---- 全局交互基线（M8） ---- */
+* { -webkit-tap-highlight-color: transparent; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+button, a, [role='button'] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button:focus { outline: none; }
+button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 2px;
+}
+button:active { transform: scale(0.985); }
+
+/* 长按页面元素时不要弹出浏览器原生的「查看图片 / 存储图像」菜单 */
+img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+a { -webkit-user-drag: none; }
+
+/* ---- 防碰撞：一行内不换行 + 省略号 ---- */
+.metaRow { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: nowrap; }
+.metaRow > .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.metaRow > .pill,
+.metaRow > .dur,
+.metaRow > .heart,
+.metaRow > .tag { flex: 0 0 auto; }
+
+/* 横向滚动的 chips 条：隐藏滚动条但保留可滑 */
+.chipRow {
+  display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden;
+  padding: 2px 0 6px; scrollbar-width: none; -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(90deg, #000 92%, transparent 100%);
+}
+.chipRow::-webkit-scrollbar { display: none; }
+.chipRow > * { flex: 0 0 auto; }
+
+/* ---- 桌面端整体放大（用户反馈“电脑版字体太小”） ---- */
+@media (min-width: 768px) {
+  body { font-size: 16px; }
+  h1 { font-size: 22px !important; }
+
+  /* 列表行 */
+  .row .title { font-size: 15px; }
+  .row .sub { font-size: 13px; }
+  .row .dur { font-size: 13px; }
+  .row .idx { font-size: 13px; }
+
+  /* 底部播放条 */
+  .bar .title { font-size: 15px; }
+  .bar .sub { font-size: 12px; }
+  .bar .times { font-size: 11px; }
+
+  /* 播放页 */
+  .np .title { font-size: 24px; }
+  .np .artist { font-size: 17px; }
+  .np .times { font-size: 12px; }
+  .panel li button { font-size: 17px; }
+  .panel li.active button { font-size: 18px; }
+
+  /* 卡片与徽章 */
+  .tile .title, .card .name { font-size: 14px; }
+  .pill { font-size: 12px; }
+  .segmented button { font-size: 13px; }
+}

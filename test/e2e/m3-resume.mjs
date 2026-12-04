@@ -1,0 +1,21 @@
+import { chromium } from 'playwright';
+const BASE = 'http://127.0.0.1:5180';
+const b = await chromium.launch();
+const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+const p = await c.newPage();
+const waitPlay = async (min) => {
+  await p.waitForFunction((m) => { const a = document.querySelector('audio'); return a && a.readyState >= 2 && !a.paused && a.currentTime > m; }, min, { timeout: 60000 }).catch(() => {});
+};
+await p.goto(BASE + '/search', { waitUntil: 'networkidle' });
+await p.waitForSelector('.row .main', { timeout: 25000 });
+await p.locator('.row .main').first().click();
+await waitPlay(9);
+const played = await p.evaluate(() => { const a = document.querySelector('audio'); return a ? +a.currentTime.toFixed(1) : -1; });
+const stored = await p.evaluate(() => Object.keys(localStorage).filter((k) => k.indexOf('cadence.pos.') === 0).map((k) => k + '=' + localStorage.getItem(k)));
+await p.reload({ waitUntil: 'networkidle' });
+await p.waitForSelector('.row .main', { timeout: 25000 });
+await p.locator('.row .main').first().click();
+await waitPlay(2);
+const resumed = await p.evaluate(() => { const a = document.querySelector('audio'); return a ? +a.currentTime.toFixed(1) : -1; });
+console.log(JSON.stringify({ played, stored, resumed }));
+await b.close();

@@ -1,0 +1,8 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "services/*"
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - svelte@5.60.0
