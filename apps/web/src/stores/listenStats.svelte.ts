@@ -42,10 +42,12 @@ class ListenStats {
     this.startReporting();
   }
 
-  /** timeupdate 里调用：只累计真实播放的秒数（差值限制在 0..5s 防跳变） */
-  tick(playing: boolean, deltaMs: number) {
-    if (!playing || deltaMs <= 0 || deltaMs > 5000) return;
-    const sec = deltaMs / 1000;
+  /**
+   * 累计真实播放秒数。调用方传 audio.currentTime 的差值（媒体进度），
+   * 不用 Date.now() 墙钟差——浏览器会节流 timeupdate，墙钟差被 5s 上限削掉会导致少算。
+   */
+  tick(sec: number) {
+    if (!Number.isFinite(sec) || sec <= 0 || sec > 30) return;
     this.pending += sec;
     const now = new Date();
     const key = now.toISOString().slice(0, 10);

@@ -8,6 +8,7 @@ export interface UnlockInfo { strategy: string; provider: string; actualBr: numb
 
 class PlayerStore {
   audio: HTMLAudioElement | null = null;
+  private lastAudioTime = 0;
   queue = $state<Track[]>([]);
   index = $state(-1);
   playing = $state(false);
@@ -54,15 +55,18 @@ class PlayerStore {
     if (this.audio === el) return;
     this.audio = el;
     el.preload = 'metadata';
-    let lastTickAt = Date.now();
-    el.addEventListener('play', () => { this.playing = true; lastTickAt = Date.now(); });
-    el.addEventListener('pause', () => { this.playing = false; lastTickAt = Date.now(); });
+    // 用媒体播放进度而非墙钟计时：timeupdate 被浏览器节流时也不会少算，
+    // 暂停时 currentTime 不前进、恢复后接着走，天然不会把暂停时长算进去。
+    this.lastAudioTime = el.currentTime || 0;
+    el.addEventListener('play', () => { this.playing = true; this.lastAudioTime = this.audio?.currentTime ?? 0; });
+    el.addEventListener('pause', () => { this.playing = false; this.lastAudioTime = this.audio?.currentTime ?? 0; });
+    el.addEventListener('seeking', () => { this.lastAudioTime = this.audio?.currentTime ?? 0; });
     el.addEventListener('timeupdate', () => {
       if (this.audio) { this.position = this.audio.currentTime; this.duration = this.audio.duration || 0; }
-      // 用户端听歌统计：只累计真实播放时间
-      const tickNow = Date.now();
-      listenStats.tick(this.playing, tickNow - lastTickAt);
-      lastTickAt = tickNow;
+      // 用户端听歌统计：只累计真实播放的媒体进度差
+      const t = this.audio?.currentTime ?? 0;
+      if (this.playing) listenStats.tick(t - this.lastAudioTime);
+      this.lastAudioTime = t;
       const now = Date.now();
       if (this.current && this.audio && now - this.lastSaved > 3000 && this.audio.currentTime > 3) {
         this.lastSaved = now;
@@ -99,6 +103,7 @@ class PlayerStore {
     else if (!this.queue.some((x) => x.trackId === t.trackId)) { this.queue = [...this.queue, t]; this.index = this.queue.length - 1; }
 
     this.current = t;
+    this.lastAudioTime = 0; // 切歌后 currentTime 归零，重置统计基准避免把上一首尾巴算进来
     if (this.shuffle) { this.deck.observe(this.shuffleItems(), t.trackId); this.saveShuffle(); }
     this.state = 'resolving';
     this.error = '';
