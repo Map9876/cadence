@@ -569,3 +569,12 @@ MV 页改进：每页 24→48 条、页头显示「官方 MV 库约 5000 支，�
 - 真球原型 `site/himawari-demo/globe.html` 已跑通：Three.js `SphereGeometry` + 自定义 GLSL 融合 Blue Marble 地表 / bump 夜光近似 / 静态云层 / Himawari 真彩色圆盘（按东经 140° 正交投影叠加，边缘羽化）/ 大气散射；三滑杆实时调权 + 12 秒相机关键帧运镜。0 console error。
 - 截图证明真球透视：`test/shots/v9/globe-multilayer-1.png` → `-2.png`（推近后地表随球面弯曲、东南亚随旋转移动）；Himawari 叠加验证：`globe-himawari-layer.png`（西太平洋云系变密、澳大利亚真彩色）。
 - 诚实差距：电影级调色（Baselight）、真实夜光贴图、多时相序列、原始通道数据尚未实现，文档第八节列明。
+
+## M34 — 技术路线纠偏：废弃 Three.js 实时方案，转向离线体积渲染（2026-12-04）
+
+用户明确要求：不要在 Three.js 里做（效果太差、不是目标），不要看视频，直接搜论文；目标是空间站实拍感的球面地球、镜头缓慢移动、云层按天快速变化、必须经过长时间离线渲染（Blender / Houdini / 渲染管线 / CVPR 层级图形学）。
+
+- 结论：Three.js 原型（`site/himawari-demo/globe.html`）只是数据可用性验证，不是目标效果，方向废弃。
+- 论文与管线文档：`docs/volumetric-cloud-render-pipeline.md`，三条路线（大气科学 CTH 反演 / 图形学卫星图造型 / CVPR 可微渲染）+ 八步离线管线（HSD+HCAI 对齐 → 云掩膜相态 → 顶底高度 → 光学厚度消光 → 球壳 VDB → Perlin-Worley 侵蚀 → Houdini Karma 或 Blender Cycles 渲染 → EXR 分 pass 后期）+ 时间序列方案（独立相机曲线 + 云按帧/光流插值）。
+- 关键论文：CVPR 2025 `rendervous/cloudy_project`（单视图体积云重建，有代码）；EGUsphere 2023 Brüning Res-UNet（静止卫星 2D→3D，Zenodo 有代码）；Pacific Graphics 2013 Yuan et al.（卫星图推顶高/厚度/消光，PDF 开放）；SIGGRAPH 2015 Nubis 及 2017/2022/2023 续作；CGF 2017 Zhang et al.（温度递减率建模）。
+- 诚实结论：没有 Himawari→VDB 的端到端开源工具；最小验证目标改为「一帧 HSD+HCAI → 一块 VDB → Blender Cycles 渲染一张 4K 图」。
