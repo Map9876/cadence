@@ -479,3 +479,23 @@
 | 热歌榜前 50 首 `songDetail().mvid` | **0 首带 mvid** → 热门歌曲本身很少配 MV，不是我们漏了 |
 
 MV 页改进：每页 24→48 条、页头显示「官方 MV 库约 5000 支，可持续加载」、排序新增「独家」。「近一年热门」保留但如前所述只有 24 条且热度低，属于数据现状。
+
+## M26 — 听歌统计与板块追踪（2026-12-04）
+
+用户问「之前说的统计频繁度有没有实现、听歌时长、用户浏览器端热力图、管理面板各板块访问量与听歌时长、首页为你推荐/今日热门点击算板块追踪」——本轮全部实现。
+
+### 用户端（只存本机）
+
+- `apps/web/src/stores/listenStats.svelte.ts`：timeupdate 里只累计真实播放秒数（差值限制 0–5s 防跳变），按 UTC 日期 × 24 小时桶写入 `localStorage['cadence.listen.days']`；板块点击/秒数写入 `cadence.listen.sections`。
+- `apps/web/src/components/stats/ListenHeatmap.svelte`：最近 13 周 GitHub 式热力图（5 级粉色），累计时长 / 听歌天数 / 来源板块三项摘要，板块来源横条。挂在「我的」页顶部，明确标注「只存在本机」。
+- **坑**：`recentDays` 最初用本地午夜 `setHours(0,0,0,0)` 再 `toISOString()`，UTC+8 会退回前一天，导致当天数据永远显示为空。改为统一 UTC 日期后修复，实测 10 秒播放 → 1 个着色格。
+- 板块标记：TrackRow 新增 `section` prop；首页「每日推荐 / 新歌 / 酷狗热歌 / B站为你推荐 / B站热门 / B站横滑」分别打 `home:daily` / `home:newsongs` / `home:kugou-hot` / `home:bili-foryou` / `home:bili-hot` / `home:bili-feed`；榜单详情、酷狗榜、B站榜、歌单详情、B站流也各自标记。用户说的「点这里所有歌都算这个板块」已覆盖。
+
+### 管理面板（匿名汇总）
+
+- `apps/api/src/lib/usage.ts`：SQLite 表 `usage(day, section, clicks, seconds)`，主键去重；只收板块 ID 与秒数，**不记录曲目 / did / IP**。
+- `POST /api/usage/report`：浏览器每 60 秒 + 页面隐藏时上报本会话增量（keepalive），失败不影响本机统计。
+- `GET /api/admin/usage?days=7|30|90`：按板块汇总点击/时长 + 每日明细。
+- `/admin` 页：7/30/90 天切换、三张概览卡、板块表格（桌面/手机适配）。实测上报 2 板块后 admin 返回 2 行、时长 155 秒，页面三尺寸 0 错误。
+
+验收截图：`test/shots/v9/library-heatmap.png`、`admin-desktop.png`、`admin-mobile.png`。

@@ -15,6 +15,7 @@ import { authRoute } from './routes/auth.js';
 import { chartsRoute } from './routes/charts.js';
 import { imageRoute } from './routes/image.js';
 import { videoRoute } from './routes/video.js';
+import { usageRoute } from './routes/usage.js';
 
 export function createApp() {
   const app = new Hono();
@@ -40,6 +41,7 @@ export function createApp() {
   app.route('/api/charts', chartsRoute);
   app.route('/api/img', imageRoute);
   app.route('/api/video', videoRoute);
+  app.route('/api/usage', usageRoute);
 
   app.get('/', (c) => c.text('cadence-api'));
 

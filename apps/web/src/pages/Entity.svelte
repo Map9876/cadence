@@ -65,7 +65,7 @@
       <h1>{data.title}</h1>
       {#if data.sub}<div class="sub">{data.sub}</div>{/if}
       <div class="btns">
-        <button class="primary" onclick={() => player.setQueue(data!.tracks, 0)} disabled={!data.tracks.length}>播放全部</button>
+        <button class="primary" onclick={() => player.setQueue(data!.tracks, 0, "entity:detail")} disabled={!data.tracks.length}>播放全部</button>
         <button class="ghostBtn" onclick={downloadAll} disabled={planning || !data.tracks.length}>
           <Icon name="download" size={15} />{planning ? '准备中' : '下载'}
         </button>

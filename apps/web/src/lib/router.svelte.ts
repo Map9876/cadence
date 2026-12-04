@@ -16,6 +16,7 @@ function parse(path: string): { name: string; params: Record<string, string> } {
     case 'library': return { name: 'library', params: {} };
     case 'downloads': return { name: 'downloads', params: {} };
     case 'settings': return { name: 'settings', params: {} };
+    case 'admin': return { name: 'admin', params: {} };
     default: return { name: 'notfound', params: {} };
   }
 }

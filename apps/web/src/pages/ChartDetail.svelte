@@ -49,7 +49,7 @@
       <h1>{data.name}</h1>
       <div class="sub">{data.tracks.length} 首</div>
       <div class="btns">
-        <button class="primary" onclick={() => player.setQueue(data!.tracks, 0)}>播放全部</button>
+        <button class="primary" onclick={() => player.setQueue(data!.tracks, 0, "charts:detail")}>播放全部</button>
         <button onclick={downloadAll} disabled={planning}>{planning ? '准备中…' : '下载全部'}</button>
       </div>
     </div>

@@ -53,7 +53,7 @@
   });
 
   function play(i: number) {
-    player.setQueue(items.map(biliToTrack), i);
+    player.setQueue(items.map(biliToTrack), i, "bili:feed");
   }
 
   function openVideo(x: BiliVideoItem) {

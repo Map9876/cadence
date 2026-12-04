@@ -59,7 +59,7 @@
   {#if !charts.length}<div class="muted">加载中…</div>{/if}
 {:else if source === 'kugou'}
   {#if kgTracks.length}
-    <button class="playAll" onclick={() => player.setQueue(kgTracks, 0)}>播放全部（酷狗 TOP50）</button>
+    <button class="playAll" onclick={() => player.setQueue(kgTracks, 0, "charts:kugou")}>播放全部（酷狗 TOP50）</button>
     <div class="rows">
       {#each kgTracks as t, i (t.trackId)}<TrackRow track={t} index={i} rows={kgTracks} />{/each}
     </div>
@@ -68,7 +68,7 @@
   {/if}
 {:else}
   {#if biliTracks.length}
-    <button class="playAll" onclick={() => player.setQueue(biliTracks, 0)}>播放全部（B站音乐区热门）</button>
+    <button class="playAll" onclick={() => player.setQueue(biliTracks, 0, "charts:bilibili")}>播放全部（B站音乐区热门）</button>
     <div class="rows">
       {#each biliTracks as t, i (t.trackId)}<TrackRow track={t} index={i} rows={biliTracks} />{/each}
     </div>

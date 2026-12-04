@@ -3,9 +3,10 @@
   import { player } from '../../stores/player.svelte';
   import { versionTag } from '../../lib/group';
   import { library } from '../../stores/library.svelte';
+  import { listenStats } from '../../stores/listenStats.svelte';
   import Icon from '../ui/Icon.svelte';
 
-  let { track, index, rows, showIndex = true }: { track: Track; index?: number; rows?: Track[]; showIndex?: boolean } = $props();
+  let { track, index, rows, showIndex = true, section = '' }: { track: Track; index?: number; rows?: Track[]; showIndex?: boolean; section?: string } = $props();
 
   const active = $derived(player.current?.trackId === track.trackId);
   const tag = $derived(versionTag(track.title));
@@ -23,8 +24,8 @@
   };
 
   function play() {
-    if (rows?.length) player.setQueue(rows, index ?? 0);
-    else void player.playTrack(track);
+    if (rows?.length) player.setQueue(rows, index ?? 0, section);
+    else { listenStats.setSection(section); void player.playTrack(track); }
   }
 </script>
 

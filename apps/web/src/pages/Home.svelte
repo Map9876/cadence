@@ -89,7 +89,7 @@
       </div>
       <div class="rows">
         {#each daily.tracks.slice(0, 6) as t, i (t.trackId)}
-          <TrackRow track={t} index={i} rows={daily.tracks} />
+          <TrackRow track={t} index={i} rows={daily.tracks} section="home:daily" />
         {/each}
       </div>
     </section>
@@ -131,7 +131,7 @@
     <div class="head"><h2>新歌</h2><a href="/search" onclick={(e) => linkClick(e, '/search')}>去搜索</a></div>
     <div class="rows">
       {#each data.newsongs.slice(0, 4) as t, i (t.trackId)}
-        <TrackRow track={t} index={i} rows={data.newsongs} />
+        <TrackRow track={t} index={i} rows={data.newsongs} section="home:newsongs" />
       {/each}
     </div>
   </section>
@@ -144,7 +144,7 @@
       </div>
       <div class="rows">
         {#each kg.slice(0, 5) as t, i (t.trackId)}
-          <TrackRow track={t} index={i} rows={kg} />
+          <TrackRow track={t} index={i} rows={kg} section="home:kugou-hot" />
         {/each}
       </div>
     </section>
@@ -170,7 +170,7 @@
       {#if biliFeed.length}
         <div class="feedRail">
           {#each biliFeed as x, i (x.bvid + i)}
-            <button class="feedCard" onclick={() => player.setQueue(biliFeed.map(biliToTrack), i)}>
+            <button class="feedCard" onclick={() => player.setQueue(biliFeed.map(biliToTrack), i, "home:bili-feed")}>
               <img src={biliCover(x.cover)} alt="" loading="lazy" />
               <span class="feedTitle">{x.title}</span>
               <span class="feedUp">{x.up}</span>
@@ -186,7 +186,7 @@
       {#if biliRows.length}
         <div class="rows">
           {#each biliRows.slice(0, 6) as t, i (t.trackId)}
-            <TrackRow track={t} index={i} rows={biliRows} />
+            <TrackRow track={t} index={i} rows={biliRows} section={"home:bili-" + biliTab} />
           {/each}
         </div>
         {#if biliTab === 'foryou'}

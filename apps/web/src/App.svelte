@@ -17,6 +17,7 @@
   import Library from './pages/Library.svelte';
   import Downloads from './pages/Downloads.svelte';
   import Settings from './pages/Settings.svelte';
+  import Admin from './pages/Admin.svelte';
   import LockOverlay from './components/ui/LockOverlay.svelte';
 
   let audioEl = $state<HTMLAudioElement | null>(null);
@@ -60,6 +61,8 @@
     <Downloads />
   {:else if route.name === 'settings'}
     <Settings />
+  {:else if route.name === 'admin'}
+    <Admin />
   {:else}
     <div class="nf">
       <h1>404</h1>

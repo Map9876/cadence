@@ -1,6 +1,7 @@
 import type { Track } from '../lib/api';
 import { library } from './library.svelte';
 import { ShuffleDeck, type ShuffleState } from '../lib/shuffle';
+import { listenStats } from './listenStats.svelte';
 
 export type PlayState = 'idle' | 'resolving' | 'ready' | 'failed';
 export interface UnlockInfo { strategy: string; provider: string; actualBr: number | null; container?: string }
@@ -55,8 +56,13 @@ class PlayerStore {
     el.preload = 'metadata';
     el.addEventListener('play', () => { this.playing = true; });
     el.addEventListener('pause', () => { this.playing = false; });
+    let lastTickAt = Date.now();
     el.addEventListener('timeupdate', () => {
       if (this.audio) { this.position = this.audio.currentTime; this.duration = this.audio.duration || 0; }
+      // 用户端听歌统计：只累计真实播放时间
+      const tickNow = Date.now();
+      listenStats.tick(this.playing, tickNow - lastTickAt);
+      lastTickAt = tickNow;
       const now = Date.now();
       if (this.current && this.audio && now - this.lastSaved > 3000 && this.audio.currentTime > 3) {
         this.lastSaved = now;
@@ -216,9 +222,10 @@ class PlayerStore {
     } catch { /* ignore */ }
   }
 
-  setQueue(list: Track[], startAt = 0) {
+  setQueue(list: Track[], startAt = 0, section = '') {
     this.queue = list;
     this.index = startAt;
+    listenStats.setSection(section);
     if (this.shuffle) {
       this.deck.reset();
       this.deck.observe(this.shuffleItems(), list[startAt]?.trackId ?? '');

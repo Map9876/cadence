@@ -4,6 +4,7 @@
   import { playPlaylist } from '../lib/playlist';
   import { linkClick } from '../lib/router.svelte';
   import TrackRow from '../components/media/TrackRow.svelte';
+  import ListenHeatmap from '../components/stats/ListenHeatmap.svelte';
 
   let playingId = $state('');
 
@@ -15,6 +16,8 @@
 </script>
 
 <h1>我的</h1>
+
+<ListenHeatmap />
 
 <section>
   <div class="head">
