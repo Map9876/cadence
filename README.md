@@ -1,6 +1,6 @@
 # Cadence — 多音源音乐站
 
-[![产品发布页](https://img.shields.io/badge/产品页-GitHub%20Pages-fb7299)](https://map9876.github.io/cadence/)
+产品发布页：`site/index.html`（纯静态，可直接双击打开或用任意静态服务器托管；GitHub Pages 需在仓库 Settings → Pages 选择 GitHub Actions 作为 Source 后生效）。
 
 手机优先的 Web 音乐播放器：网易云 / QQ / 酷狗 / B站多源搜歌与取流、解锁链、歌词练唱、下载合并、MV 分类墙。后端 Hono，前端 Svelte 5，pnpm monorepo。
 
