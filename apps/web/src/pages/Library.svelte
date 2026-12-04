@@ -15,7 +15,10 @@
   }
 </script>
 
-<h1>我的</h1>
+<div class="pageHead">
+  <h1>我的</h1>
+  <a class="adminLink" href="/admin" onclick={(e) => linkClick(e, '/admin')}>站点统计 ›</a>
+</div>
 
 <ListenHeatmap />
 
@@ -93,6 +96,9 @@
   h2 { font-size: 15px; margin: 0; }
   .n { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 4px; }
   .rows { display: grid; gap: 1px; }
+  .pageHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 10px; }
+  .adminLink { font-size: 12px; color: var(--accent); text-decoration: none; padding: 4px 10px;
+               border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 999px; }
   .ghost { background: transparent; border: 0; color: var(--muted); font-size: 12px; cursor: pointer; text-decoration: none; }
   .rail { display: grid; grid-auto-flow: column; grid-auto-columns: 132px; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
   .pcard { display: grid; gap: 3px; min-width: 0; }

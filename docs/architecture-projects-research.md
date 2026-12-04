@@ -127,3 +127,55 @@
 用户观点：只会 Python/Flask/Vue 这些关键词时，写出来的站再迭代也像个人项目、要缝缝补补；知道 Redis/ES/Spring Boot/HLL 这些关键词后，开发可能性才打开；AI 时代只要知道关键词就能让 agent 复刻架构，从零让 AI 用 Flask 写站效率太低。
 
 这解释了为什么这份文档的用途不是「抄代码」而是**积累关键词与架构映射**：看到「热搜」想到 ZSET、看到「海量 UV 计数」想到 HLL、看到「发布动态给 10 万粉丝」想到推拉结合收发件箱、看到「MySQL 与 ES 双写」想到 MQ 异步、看到「播放量防刷」想到会话 + 签名 + 双管道。下一轮给 agent 的需求里出现这些词，它才能直接落到对应中间件，而不是拿 Flask+JSON 硬撑。
+
+## 九、放开类型：各行业的近期架构项目（2026-06 之后）
+
+用户补充：「不一定需要动漫音乐站，各种网站都可以」。以下按 GitHub API `created:>2026-06-01` 搜索，API 核过创建时间 / 语言 / 简介，覆盖票务、面试刷题、IM、电商、ERP、打车、系统设计与 Claude Code 全流程。
+
+### A. Java 微服务 + Redis / Kafka / ES
+
+| 项目 | 创建 | 类型 | 架构要点 |
+|---|---|---|---|
+| [NiranjanPT/seatlock](https://github.com/NiranjanPT/seatlock) | 2026-12-03 | 分布式电影票务 | Spring Boot 微服务 + React + Kafka + Redis + Jenkins；票位锁/超卖是经典 Redis 场景 |
+| [superljx/mianshiya](https://github.com/superljx/mianshiya) | 2026-11-16 | 面试刷题 | Next.js SSR + Spring Boot + Redis + MySQL + **Elasticsearch**——中文技术站搜索的标准组合 |
+| [sjh9714/realtime-chat](https://github.com/sjh9714/realtime-chat) | 2026-08-08 | 实时聊天 | Kafka + **Redis Pub/Sub** 多服务器聊天；对比我们用的 WebSocket 单进程 |
+| [wwwaaaLu/xunqiao-im](https://github.com/wwwaaaLu/xunqiao-im) | 2026-12-02 | 分布式 IM | Spring Cloud + Netty + WebSocket + Kafka + Redis + MySQL；协议层与长连接最完整 |
+| [Chuongpham2004/Ride-Hailing-Logistics](https://github.com/Chuongpham2004/Ride-Hailing-Logistics) | 2026-10-05 | 打车/即时配送 | Spring Boot 微服务 + PostgreSQL + Redis + Kafka；地理位置与调度 |
+| [nileshgithub74/HelpDesk](https://github.com/nileshgithub74/HelpDesk) | 2026-11-17 | 企业 IT 服务台 | Spring Boot + Redis + **Elasticsearch** + AI；搜索与工单 |
+| [juyoon0423/insight-stock](https://github.com/juyoon0423/insight-stock) | 2026-07-21 | 股票公告问答 | 混合检索 **BM25 + 向量 + RRF** + RAG；ES 的高级用法 |
+| [Lakxhay95/talvix](https://github.com/Lakxhay95/talvix) | 2026-11-24 | 职业社交 | Java 可扩展社交平台 |
+
+### B. TypeScript 全栈 + Redis / BullMQ / Prisma
+
+| 项目 | 创建 | 类型 | 架构要点 |
+|---|---|---|---|
+| [iMENGiCHAO/ox-shopping](https://github.com/iMENGiCHAO/ox-shopping) | 2026-10-10 | 电商独立站 | Next.js 16 + React 19 + Prisma + PostgreSQL；**8 道 CI 门禁**，工程化范本 |
+| [Unified-Control-Systems/Unified-CS](https://github.com/Unified-Control-Systems/Unified-CS) | 2026-09-30 | 多租户 ERP | **模块化单体（modular monolith）** + Next.js；不是微服务也能撑住复杂业务 |
+| [mahabubone/forgeerp](https://github.com/mahabubone/forgeerp) | 2026-12-01 | 制造业 ERP | Redis + **BullMQ** 后台任务；队列与定时任务 |
+| [cordiaz/open-antree](https://github.com/cordiaz/open-antree) | 2026-08-04 | 排队叫号 SaaS | 多租户 + Next.js；队列业务模型 |
+| [AlbertoGRB/encurtai](https://github.com/AlbertoGRB/encurtai) | 2026-11-20 | 短链接 | Next.js + PostgreSQL + Redis 缓存；点击统计面板（跟我们的统计主题呼应） |
+| [Omar08263/safqa](https://github.com/Omar08263/safqa) | 2026-11-18 | 电商价格追踪 | Redis + BullMQ 定时抓取；价格历史 |
+| [elishabhatti/system-design](https://github.com/elishabhatti/system-design) | 2026-08-10 | 系统设计练习 | 可扩展视频流：FFmpeg HLS 异步转码（跟我们 B站视频那套对照） |
+
+### C. 明确 AI 参与 + 架构学习
+
+| 项目 | 创建 | 说明 |
+|---|---|---|
+| [satkuru/order-management-system](https://github.com/satkuru/order-management-system) | 2026-12-03 | 简介直写「developed with Claude code」的全栈订单系统 |
+| [hussainahmad17/System-Design](https://github.com/hussainahmad17/System-Design) | 2026-10-26 | 真实电商 Scale Cart 上实践系统设计：Nginx 反向代理、Redis、队列 |
+| [RameshBaddi/agnetic-fullstack-boilerplate](https://github.com/RameshBaddi/agnetic-fullstack-boilerplate) | 2026-11-29 | Next.js + AI agent 全栈 monorepo 脚手架 |
+| [EitanPano/fullstack-dev-harness](https://github.com/EitanPano/fullstack-dev-harness) | 2026-10-20 | 用 AI agent 构建 Web App 的 GitHub 模板 |
+| [orbyn-dev/orbyn-fullstack-skills](https://github.com/orbyn-dev/orbyn-fullstack-skills) | 2026-10-22 | 可移植到 Codex / Claude Code 的工程 skills 集 |
+
+### 行业分布的意义
+
+放开类型后能看出：你之前觉得「高级」的 Redis/ES/Kafka/Spring Boot 并不是动漫站专属，而是**任何有规模问题的网站都会收敛到同一批工具**：
+
+- 票务 → Redis 锁防超卖，Kafka 削峰；
+- 电商 → Redis 缓存 + BullMQ 后台任务 + ES 搜索；
+- IM → Redis Pub/Sub + Kafka 跨服务器，Netty/WebSocket 长连接；
+- 打车 → Redis 地理位置 + Kafka 事件流；
+- 面试/股票 → ES 全文/混合检索 + RAG；
+- 多租户 SaaS → 模块化单体或微服务 + 租户隔离。
+
+所以学架构的正确顺序不是「找同类项目抄」，而是先看你的痛点属于哪一类（并发？检索？异步？多租户？长连接？），再找用了对应中间件的项目读它怎么落地的。

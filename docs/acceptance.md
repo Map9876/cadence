@@ -545,3 +545,9 @@ MV 页改进：每页 24→48 条、页头显示「官方 MV 库约 5000 支，�
 | favicon「中间有横线」 | 早期 logo 是 Twemoji 72px 像素图经 OpenCV 描摹，耳罩间细线被连成横带。改用 OpenMoji 原生 SVG 路径重绘为品牌配色（粉耳罩＋浅粉头梁＋深墨描边），无横线、48px 可辨；README 与设计文档署名改 CC BY-SA 4.0 |
 | 用户关于域名 | 前端同源 `/api`，Vite 本地代理到 8788；CNB 只把 5180/8788 映射为 `q92patbrq0-<port>.cnb.run`，不需要正则替换域名 |
 | 近期项目补充 | `docs/architecture-projects-research.md` 第八节：按 `created:>2026-06-01` + commit search 重搜，8 个近期项目 + 7 个带 `Co-Authored-By: Claude` 的近期 commit；诚实结论：三者交集（agent 署名 + 动漫视频站 + Redis/ES/Spring）只有 sanye-anime 与 filasette |
+
+## M31 — admin 入口与各行业项目调研（2026-12-04）
+
+- 「我的」页顶部加「站点统计 ›」胶囊链接指向 `/admin`，实测可点击、跳转后两张统计表正常显示。
+- `docs/architecture-projects-research.md` 第九节按用户要求放开项目类型：票务（seatlock）、面试刷题（mianshiya）、IM（xunqiao-im / realtime-chat）、电商（ox-shopping / forgeerp）、打车（Ride-Hailing）、系统设计（System-Design）、AI 全流程（satkuru 订单系统等），共 20 个近期项目，API 核过时间/语言/简介。
+- 结论：Redis/ES/Kafka/Spring Boot 是「规模问题」的通用解，不是动漫站专属——票务用 Redis 锁防超卖、IM 用 Redis Pub/Sub 跨服务器、电商用 BullMQ 后台任务、面试/股票用 ES 混合检索 + RAG。
