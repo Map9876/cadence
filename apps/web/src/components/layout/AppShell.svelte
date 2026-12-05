@@ -31,7 +31,7 @@
 
 <div class="layout" class:wide={route.name === 'v3'}>
   <aside class="rail">
-    <a class="brand" href="/" onclick={(e) => linkClick(e, '/')}>Cadence</a>
+    <a class="brand" href="/" onclick={(e) => linkClick(e, '/')}><img src="/favicon.svg" alt="" class="brandMark" />Cadence</a>
     <nav class="railNav">
       {#each nav as item (item.name)}
         <a class:active={isActive(item.name)} href={item.href} onclick={(e) => linkClick(e, item.href)}>
@@ -134,7 +134,8 @@
       border-right: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 55%, var(--bg));
       overflow: auto;
     }
-    .brand { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: inherit; text-decoration: none; padding: 2px 8px 2px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: inherit; text-decoration: none; padding: 2px 8px 2px; }
+    .brandMark { width: 22px; height: 22px; border-radius: 6px; display: block; }
     .railNav { display: grid; gap: 2px; }
     .railNav a {
       display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px;
