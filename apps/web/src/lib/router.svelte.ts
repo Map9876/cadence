@@ -9,6 +9,8 @@ function parse(path: string): { name: string; params: Record<string, string> } {
     case 'charts': return b ? { name: 'chart', params: { id: b } } : { name: 'charts', params: {} };
     case 'bili': return { name: 'bili', params: {} };
     case 'search': return { name: 'search', params: {} };
+    case 'wall': return { name: 'wall', params: {} };
+    case 'v3': return { name: 'v3', params: {} };
     case 'mv': return b ? { name: 'mv', params: { id: b } } : { name: 'mvwall', params: {} };
     case 'artist': return { name: 'artist', params: { id: b ?? '' } };
     case 'album': return { name: 'album', params: { id: b ?? '' } };

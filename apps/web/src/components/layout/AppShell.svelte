@@ -12,13 +12,15 @@
     { name: 'charts', href: '/charts', label: '榜单', icon: 'chart' },
     { name: 'bili', href: '/bili', label: 'B站流', icon: 'mvTab' },
     { name: 'search', href: '/search', label: '搜索', icon: 'search' },
+    { name: 'wall', href: '/wall', label: '封面墙', icon: 'grid' },
+    { name: 'v3', href: '/v3', label: '三榜', icon: 'chart' },
     { name: 'mvwall', href: '/mv', label: 'MV', icon: 'mvTab' },
     { name: 'library', href: '/library', label: '我的', icon: 'library' },
     { name: 'downloads', href: '/downloads', label: '下载', icon: 'download' },
     { name: 'settings', href: '/settings', label: '设置', icon: 'lock' },
   ];
 
-  const tabs = nav.filter((n) => ['home', 'search', 'bili', 'mvwall', 'library'].includes(n.name));
+  const tabs = nav.filter((n) => ['home', 'wall', 'search', 'bili', 'mvwall', 'library'].includes(n.name));
 
   const isActive = (n: string) => {
     if (n === 'charts') return route.name === 'charts' || route.name === 'chart';
@@ -27,7 +29,7 @@
   };
 </script>
 
-<div class="layout">
+<div class="layout" class:wide={route.name === 'v3'}>
   <aside class="rail">
     <a class="brand" href="/" onclick={(e) => linkClick(e, '/')}>Cadence</a>
     <nav class="railNav">
@@ -124,12 +126,15 @@
 
   @media (min-width: 1120px) {
     .layout { grid-template-columns: 208px minmax(0, 1fr) 372px; height: 100dvh; overflow: hidden; }
+    /* 三榜页收掉右侧播放栏，把整宽让给三列 */
+    .layout.wide { grid-template-columns: 208px minmax(0, 1fr); }
+    .layout.wide :global(.rightWrap) { display: none; }
     .rail {
       display: flex; flex-direction: column; gap: 6px; padding: 16px 12px;
       border-right: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 55%, var(--bg));
       overflow: auto;
     }
-    .brand { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: inherit; text-decoration: none; padding: 4px 8px 12px; }
+    .brand { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: inherit; text-decoration: none; padding: 2px 8px 2px; }
     .railNav { display: grid; gap: 2px; }
     .railNav a {
       display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px;

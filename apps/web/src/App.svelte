@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { route } from './lib/router.svelte';
+  import { onMount } from 'svelte';
+  import { route, navigate } from './lib/router.svelte';
   import { player } from './stores/player.svelte';
   import { library } from './stores/library.svelte';
   import { syncTitle } from './lib/seo';
@@ -8,6 +9,8 @@
   import PlayerBar from './components/player/PlayerBar.svelte';
   import NowPlaying from './components/player/NowPlaying.svelte';
   import Home from './pages/Home.svelte';
+  import Wall from './pages/Wall.svelte';
+  import V3 from './pages/V3.svelte';
   import Charts from './pages/Charts.svelte';
   import BiliFeed from './pages/BiliFeed.svelte';
   import ChartDetail from './pages/ChartDetail.svelte';
@@ -35,11 +38,31 @@
       playing: player.playing,
     });
   });
+
+  // 手机进站直接是封面墙：根路径 + 窄屏 → 全屏墙，不渲染顶栏/底栏/播放器
+  let isMobile = $state(false);
+  onMount(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => { isMobile = mq.matches; };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  });
+  let wallDismissed = $state(false);
+  const fullscreenWall = $derived(route.name === 'wall' || (route.name === 'home' && isMobile && !wallDismissed));
 </script>
+
+{#if fullscreenWall}
+  <Wall onClose={() => { wallDismissed = true; if (route.name === 'wall') navigate('/'); }} />
+{:else}
 
 <AppShell>
   {#if route.name === 'home'}
     <Home />
+  {:else if route.name === 'wall'}
+    <Wall onClose={() => { wallDismissed = true; if (route.name === 'wall') navigate('/'); }} />
+  {:else if route.name === 'v3'}
+    <V3 />
   {:else if route.name === 'charts'}
     <Charts />
   {:else if route.name === 'bili'}
@@ -77,6 +100,7 @@
 
 <PlayerBar />
 <QuickRail />
+{/if}
 <LockOverlay />
 <NowPlaying />
 <audio bind:this={audioEl} preload="metadata"></audio>

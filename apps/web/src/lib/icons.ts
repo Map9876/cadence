@@ -2,7 +2,7 @@ export type IconName =
   | 'play' | 'pause' | 'prev' | 'next' | 'heart' | 'heartFill'
   | 'download' | 'close' | 'chevronDown' | 'more'
   | 'home' | 'chart' | 'search' | 'mvTab' | 'library' | 'check'
-  | 'lock' | 'lockOpen' | 'shuffle' | 'settings' | 'fire' | 'hotTrend' | 'danmaku';
+  | 'lock' | 'lockOpen' | 'shuffle' | 'settings' | 'fire' | 'hotTrend' | 'danmaku' | 'grid';
 
 export interface IconPath { d: string; fill?: boolean }
 
@@ -18,6 +18,7 @@ export const ICONS: Record<IconName, IconPath[]> = {
   chevronDown: [{ d: 'M5.5 9l6.5 6.4L18.5 9' }],
   more: [{ d: 'M6 12h.01' }, { d: 'M12 12h.01' }, { d: 'M18 12h.01' }],
   home: [{ d: 'M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z' }],
+  grid: [{ d: 'M4 4h7v7H4z' }, { d: 'M13 4h7v7h-7z' }, { d: 'M4 13h7v7H4z' }, { d: 'M13 13h7v7h-7z' }],
   chart: [{ d: 'M4.5 19.5V12' }, { d: 'M9.8 19.5V7' }, { d: 'M15.2 19.5v-4.5' }, { d: 'M20.5 19.5V4.5' }],
   search: [{ d: 'M10.8 4.6a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4z' }, { d: 'M15.4 15.6L20 20.2' }],
   mvTab: [{ d: 'M3.5 6.2h17v11.6h-17z' }, { d: 'M10.2 9.6l4.6 2.4-4.6 2.4z', fill: true }],
